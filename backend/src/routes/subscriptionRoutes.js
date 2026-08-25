@@ -45,7 +45,8 @@ router.post(
   requireRole(
     "admin",
     "manager",
-    "receptionist"
+    "receptionist",
+    "member"
   ),
   createSubscription
 );

@@ -1,8 +1,10 @@
 import { useAuth } from "../../context/AuthContext";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const MemberDashboard = () => {
   const { user } = useAuth();
+  const location = useLocation();
+  const successMessage = location.state?.successMessage;
 
   return (
     <div className="min-h-screen bg-[#080808] text-white">
@@ -49,6 +51,12 @@ const MemberDashboard = () => {
             attendance and training.
           </p>
         </div>
+
+        {successMessage && (
+          <div className="mt-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
+            {successMessage}
+          </div>
+        )}
 
         <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
 

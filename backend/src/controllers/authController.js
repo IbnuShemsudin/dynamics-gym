@@ -28,6 +28,14 @@ const generateRefreshToken = (user) => {
   );
 };
 
+const getMemberIdForUser = async (userId) => {
+  const member = await Member.findOne({
+    user: userId,
+    isArchived: false,
+  }).select("_id");
+
+  return member?._id?.toString() || null;
+};
 
 export const register = async (req, res) => {
   try {
@@ -172,6 +180,43 @@ export const register = async (req, res) => {
     }
 
     // ============================================================
+    // AUTO LOGIN AFTER REGISTRATION
+    // ============================================================
+
+    const accessToken =
+      generateAccessToken(user);
+
+    const refreshToken =
+      generateRefreshToken(user);
+
+    user.refreshToken = refreshToken;
+    user.lastLogin = new Date();
+    await user.save();
+
+    res.cookie(
+      "refreshToken",
+      refreshToken,
+      {
+        httpOnly: true,
+        secure:
+          process.env.NODE_ENV ===
+          "production",
+        sameSite:
+          process.env.NODE_ENV ===
+          "production"
+            ? "none"
+            : "lax",
+        maxAge:
+          7 *
+          24 *
+          60 *
+          60 *
+          1000,
+        path: "/",
+      }
+    );
+
+    // ============================================================
     // RESPONSE
     // ============================================================
 
@@ -182,6 +227,9 @@ export const register = async (req, res) => {
         "Account and member profile created successfully.",
 
       data: {
+        accessToken,
+        refreshToken,
+
         user: {
           id: user._id,
           firstName: user.firstName,
@@ -189,8 +237,11 @@ export const register = async (req, res) => {
           email: user.email,
           phone: user.phone,
           role: user.role,
+          memberId: member._id.toString(),
+          profileImage: user.profileImage,
           isEmailVerified:
             user.isEmailVerified,
+          lastLogin: user.lastLogin,
         },
 
         member: {
@@ -404,6 +455,8 @@ export const login = async (req, res) => {
     // -----------------------------
     // Response
     // -----------------------------
+    const memberId = await getMemberIdForUser(user._id);
+
     return res.json({
       success: true,
       message: "Login successful.",
@@ -418,6 +471,7 @@ export const login = async (req, res) => {
           email: user.email,
           phone: user.phone,
           role: user.role,
+          memberId,
           profileImage:
             user.profileImage,
           isEmailVerified:
@@ -443,6 +497,8 @@ export const login = async (req, res) => {
 
 export const getMe = async (req, res) => {
   try {
+    const memberId = await getMemberIdForUser(req.user._id);
+
     res.json({
       success: true,
       data: {
@@ -452,6 +508,7 @@ export const getMe = async (req, res) => {
         email: req.user.email,
         phone: req.user.phone,
         role: req.user.role,
+        memberId,
         profileImage: req.user.profileImage,
         isEmailVerified: req.user.isEmailVerified,
         lastLogin: req.user.lastLogin,

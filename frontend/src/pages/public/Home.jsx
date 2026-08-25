@@ -1,4 +1,3 @@
-
 import {
   ArrowDown,
   ArrowRight,
@@ -13,7 +12,7 @@ import PublicNavbar from "../../components/public/PublicNavbar";
 
 const Home = () => {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#080808] text-[#F5F1E8]">
+    <div className="min-h-screen overflow-x-hidden bg-[#080808] text-[#F5F1E8] selection:bg-[#E7AE4F] selection:text-black">
 
       <PublicNavbar />
 
@@ -21,59 +20,59 @@ const Home = () => {
           HERO
       ===================================================== */}
 
-      <section className="relative flex min-h-screen items-center overflow-hidden">
+      <section className="relative flex min-h-screen items-center justify-center overflow-hidden">
 
-        {/* BACKGROUND IMAGE */}
+        {/* BACKGROUND IMAGE WITH ZOOM EFFECT */}
         <div
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 scale-105"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2200&q=90')",
           }}
         />
 
-        {/* DARK OVERLAY */}
-        <div className="absolute inset-0 bg-black/65" />
+        {/* DARK OVERLAYS & RADIAL SPOTLIGHT */}
+        <div className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-[#080808]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(231,174,79,0.08)_0%,transparent_65%)] pointer-events-none" />
 
-        {/* CINEMATIC GRADIENT */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/35 to-[#080808]" />
-
-        {/* SIDE GRADIENT */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/50" />
+        {/* BACKGROUND GEOMETRIC GRID ACCENT */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
 
         {/* HERO CONTENT */}
-        <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 pt-24 sm:px-10 lg:px-16">
+        <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 pt-28 sm:px-10 lg:px-16">
 
           <div className="mx-auto max-w-4xl text-center">
 
             {/* EYEBROW */}
-            <div className="mb-7 flex items-center justify-center gap-4">
+            <div className="mb-8 flex items-center justify-center gap-4">
 
-              <span className="h-px w-10 bg-[#E7AE4F]" />
+              <span className="h-px w-12 bg-gradient-to-r from-transparent via-[#E7AE4F] to-[#E7AE4F]" />
 
-              <span className="text-[11px] font-medium uppercase tracking-[0.45em] text-[#E7AE4F] sm:text-xs">
+              <span className="rounded-full border border-[#E7AE4F]/20 bg-[#E7AE4F]/10 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.45em] text-[#E7AE4F] shadow-[0_0_15px_rgba(231,174,79,0.15)] sm:text-xs">
                 Premium Fitness Experience
               </span>
 
-              <span className="h-px w-10 bg-[#E7AE4F]" />
+              <span className="h-px w-12 bg-gradient-to-l from-transparent via-[#E7AE4F] to-[#E7AE4F]" />
 
             </div>
 
             {/* MAIN HEADING */}
-            <h1 className="font-serif text-5xl leading-[0.95] tracking-[-0.03em] sm:text-6xl md:text-7xl lg:text-[92px]">
+            <h1 className="font-serif text-5xl leading-[0.92] tracking-[-0.03em] sm:text-6xl md:text-7xl lg:text-[96px]">
 
-              <span className="block text-[#F5F1E8]">
+              <span className="block text-[#F5F1E8] drop-shadow-md">
                 Elevate Your
               </span>
 
-              <span className="block italic text-[#E7AE4F]">
+              <span className="block italic text-transparent bg-clip-text bg-gradient-to-r from-[#F2BD62] via-[#E7AE4F] to-[#C48827] drop-shadow-[0_4px_25px_rgba(231,174,79,0.2)]">
                 Performance
               </span>
 
             </h1>
 
             {/* DESCRIPTION */}
-            <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-white/55 sm:text-lg">
+            <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-white/60 sm:text-lg font-light tracking-wide">
               Where world-class training meets exceptional
               atmosphere. A premium fitness experience
               designed for people who refuse to settle for
@@ -81,18 +80,19 @@ const Home = () => {
             </p>
 
             {/* BUTTONS */}
-            <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <div className="mt-12 flex flex-col items-center justify-center gap-5 sm:flex-row">
 
               <Link
                 to="/register"
-                className="group inline-flex min-w-[190px] items-center justify-center gap-3 bg-[#E7AE4F] px-7 py-4 text-sm font-semibold text-black transition hover:bg-[#F2BD62]"
+                className="group relative inline-flex min-w-[200px] items-center justify-center gap-3 overflow-hidden bg-[#E7AE4F] px-8 py-4 text-sm font-bold tracking-wider uppercase text-black transition-all duration-300 hover:bg-[#F2BD62] hover:shadow-[0_0_30px_rgba(231,174,79,0.4)] hover:scale-[1.02] active:scale-[0.98]"
               >
-                Explore Memberships
-
-                <ArrowRight
-                  size={17}
-                  className="transition-transform group-hover:translate-x-1"
-                />
+                <span className="relative z-10 flex items-center gap-3">
+                  Explore Memberships
+                  <ArrowRight
+                    size={17}
+                    className="transition-transform duration-300 group-hover:translate-x-1.5"
+                  />
+                </span>
               </Link>
 
               <button
@@ -104,13 +104,13 @@ const Home = () => {
                       behavior: "smooth",
                     })
                 }
-                className="group inline-flex min-w-[170px] items-center justify-center gap-3 px-7 py-4 text-sm font-medium text-white/80 transition hover:text-white"
+                className="group inline-flex min-w-[180px] items-center justify-center gap-3 border border-white/10 bg-white/[0.03] px-8 py-4 text-sm font-medium tracking-wider uppercase text-white/80 backdrop-blur-md transition-all duration-300 hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
               >
                 Discover More
 
                 <ArrowDown
                   size={16}
-                  className="transition-transform group-hover:translate-y-1"
+                  className="transition-transform duration-300 group-hover:translate-y-1 text-[#E7AE4F]"
                 />
               </button>
 
@@ -121,13 +121,13 @@ const Home = () => {
         </div>
 
         {/* SCROLL INDICATOR */}
-        <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
+        <div className="absolute bottom-10 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 pointer-events-none">
 
-          <span className="text-[9px] uppercase tracking-[0.45em] text-white/35">
+          <span className="text-[9px] uppercase tracking-[0.5em] text-white/40 font-medium">
             Scroll
           </span>
 
-          <div className="h-10 w-px bg-gradient-to-b from-[#E7AE4F] to-transparent" />
+          <div className="h-10 w-px bg-gradient-to-b from-[#E7AE4F] via-[#E7AE4F]/50 to-transparent animate-pulse" />
 
         </div>
 
@@ -147,22 +147,24 @@ const Home = () => {
           <div className="grid items-center gap-16 lg:grid-cols-2 lg:gap-24">
 
             {/* IMAGE */}
-            <div className="relative">
+            <div className="relative group">
 
-              <div className="aspect-[4/5] overflow-hidden">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-white/10 bg-white/[0.02]">
 
                 <img
                   src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=1000&q=85"
                   alt="Dynamics Gym training"
-                  className="h-full w-full object-cover grayscale-[15%] transition-transform duration-700 hover:scale-105"
+                  className="h-full w-full object-cover grayscale-[10%] transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0"
                 />
+
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-transparent to-transparent opacity-60" />
 
               </div>
 
-              {/* GOLD FRAME */}
-              <div className="pointer-events-none absolute -bottom-5 -right-5 h-32 w-32 border-b border-r border-[#E7AE4F]/60" />
+              {/* GOLD FRAME ACCENTS */}
+              <div className="pointer-events-none absolute -bottom-4 -right-4 h-32 w-32 border-b-2 border-r-2 border-[#E7AE4F] transition-all duration-500 group-hover:-bottom-6 group-hover:-right-6" />
 
-              <div className="pointer-events-none absolute -left-5 -top-5 h-32 w-32 border-l border-t border-[#E7AE4F]/60" />
+              <div className="pointer-events-none absolute -left-4 -top-4 h-32 w-32 border-l-2 border-t-2 border-[#E7AE4F] transition-all duration-500 group-hover:-left-6 group-hover:-top-6" />
 
             </div>
 
@@ -173,30 +175,30 @@ const Home = () => {
 
                 <span className="h-px w-8 bg-[#E7AE4F]" />
 
-                <span className="text-[10px] uppercase tracking-[0.35em] text-[#E7AE4F]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.35em] text-[#E7AE4F]">
                   The Dynamics Standard
                 </span>
 
               </div>
 
-              <h2 className="font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl">
+              <h2 className="font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl tracking-tight">
 
                 Training
                 <br />
 
-                <span className="italic text-[#E7AE4F]">
+                <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#F2BD62] to-[#E7AE4F]">
                   without compromise.
                 </span>
 
               </h2>
 
-              <p className="mt-7 leading-8 text-white/50">
+              <p className="mt-8 text-base leading-8 text-white/60 font-light">
                 Dynamics Gym is built around one simple
                 idea: your environment should push you
                 toward becoming better.
               </p>
 
-              <p className="mt-5 leading-8 text-white/50">
+              <p className="mt-4 text-base leading-8 text-white/60 font-light">
                 From serious strength training to
                 personalised coaching, every detail has
                 been designed to help you train harder,
@@ -204,14 +206,16 @@ const Home = () => {
                 level.
               </p>
 
-              <div className="mt-9">
+              <div className="mt-10">
 
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-3 text-sm text-[#E7AE4F] transition hover:text-[#F2BD62]"
+                  className="group inline-flex items-center gap-3 text-sm font-semibold tracking-wider uppercase text-[#E7AE4F] transition-all duration-300 hover:text-[#F2BD62]"
                 >
-                  Discover Dynamics
-                  <ArrowRight size={16} />
+                  <span className="border-b border-[#E7AE4F]/30 pb-1 transition-all duration-300 group-hover:border-[#E7AE4F]">
+                    Discover Dynamics
+                  </span>
+                  <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1.5" />
                 </Link>
 
               </div>
@@ -228,7 +232,7 @@ const Home = () => {
           STATS
       ===================================================== */}
 
-      <section className="border-y border-white/[0.07]">
+      <section className="border-y border-white/10 bg-white/[0.01]">
 
         <div className="mx-auto grid max-w-[1300px] grid-cols-2 lg:grid-cols-4">
 
@@ -271,7 +275,7 @@ const Home = () => {
 
         <div className="mx-auto max-w-[1300px]">
 
-          <div className="mb-14 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="mb-16 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
 
             <div>
 
@@ -279,13 +283,13 @@ const Home = () => {
 
                 <span className="h-px w-8 bg-[#E7AE4F]" />
 
-                <span className="text-[10px] uppercase tracking-[0.35em] text-[#E7AE4F]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.35em] text-[#E7AE4F]">
                   Training Programs
                 </span>
 
               </div>
 
-              <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl">
+              <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl tracking-tight">
                 Train with
                 <span className="italic text-[#E7AE4F]">
                   {" "}purpose.
@@ -294,7 +298,7 @@ const Home = () => {
 
             </div>
 
-            <p className="max-w-md leading-7 text-white/45">
+            <p className="max-w-md text-base leading-7 text-white/50 font-light">
               Whether you're building strength,
               improving conditioning or transforming
               your body, we have a program designed
@@ -303,7 +307,7 @@ const Home = () => {
 
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3">
 
             <ProgramCard
               number="01"
@@ -342,47 +346,47 @@ const Home = () => {
       >
 
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-20"
+          className="absolute inset-0 bg-cover bg-center opacity-15"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=2200&q=85')",
           }}
         />
 
-        <div className="absolute inset-0 bg-[#080808]/80" />
+        <div className="absolute inset-0 bg-[#080808]/90" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(231,174,79,0.06)_0%,transparent_70%)]" />
 
-        <div className="relative mx-auto max-w-[1100px]">
+        <div className="relative mx-auto max-w-[1150px]">
 
           <div className="text-center">
 
-            <Sparkles
-              size={25}
-              className="mx-auto mb-6 text-[#E7AE4F]"
-            />
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#E7AE4F]/10 border border-[#E7AE4F]/20 mb-6 text-[#E7AE4F] shadow-[0_0_20px_rgba(231,174,79,0.15)]">
+              <Sparkles size={22} />
+            </div>
 
-            <div className="text-[10px] uppercase tracking-[0.4em] text-[#E7AE4F]">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.4em] text-[#E7AE4F]">
               Membership
             </div>
 
-            <h2 className="mt-5 font-serif text-4xl sm:text-5xl lg:text-7xl">
+            <h2 className="mt-4 font-serif text-4xl sm:text-5xl lg:text-7xl tracking-tight">
 
               Your next level
               <br />
 
-              <span className="italic text-[#E7AE4F]">
+              <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#F2BD62] via-[#E7AE4F] to-[#C48827]">
                 starts here.
               </span>
 
             </h2>
 
-            <p className="mx-auto mt-7 max-w-xl leading-8 text-white/50">
+            <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-white/50 font-light">
               Choose the membership that fits your goals
               and become part of the Dynamics community.
             </p>
 
           </div>
 
-          <div className="mt-16 grid gap-5 md:grid-cols-3">
+          <div className="mt-16 grid gap-6 md:grid-cols-3 items-stretch">
 
             <MembershipCard
               title="Essential"
@@ -430,34 +434,38 @@ const Home = () => {
           CTA
       ===================================================== */}
 
-      <section className="px-6 py-28">
+      <section className="relative px-6 py-28 overflow-hidden">
 
-        <div className="mx-auto max-w-[1100px] text-center">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(231,174,79,0.05)_0%,transparent_60%)] pointer-events-none" />
 
-          <div className="mx-auto mb-8 h-px w-12 bg-[#E7AE4F]" />
+        <div className="relative mx-auto max-w-[1100px] text-center">
 
-          <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl">
+          <div className="mx-auto mb-8 h-px w-16 bg-gradient-to-r from-transparent via-[#E7AE4F] to-transparent" />
+
+          <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl tracking-tight">
 
             Ready to become
             <br />
 
-            <span className="italic text-[#E7AE4F]">
+            <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#F2BD62] to-[#E7AE4F]">
               your strongest self?
             </span>
 
           </h2>
 
-          <p className="mx-auto mt-6 max-w-xl leading-7 text-white/45">
+          <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-white/50 font-light">
             Your journey starts with one decision.
             Make it count.
           </p>
 
           <Link
             to="/register"
-            className="mt-9 inline-flex items-center gap-3 bg-[#E7AE4F] px-8 py-4 text-sm font-semibold text-black transition hover:bg-[#F2BD62]"
+            className="group relative mt-10 inline-flex items-center gap-3 overflow-hidden bg-[#E7AE4F] px-9 py-4 text-sm font-bold tracking-wider uppercase text-black transition-all duration-300 hover:bg-[#F2BD62] hover:shadow-[0_0_30px_rgba(231,174,79,0.35)] hover:scale-[1.02] active:scale-[0.98]"
           >
-            Become a Member
-            <ArrowRight size={17} />
+            <span className="relative z-10 flex items-center gap-3">
+              Become a Member
+              <ArrowRight size={17} className="transition-transform duration-300 group-hover:translate-x-1.5" />
+            </span>
           </Link>
 
         </div>
@@ -470,10 +478,10 @@ const Home = () => {
 
       <footer
         id="contact"
-        className="border-t border-white/[0.07] px-6 sm:px-10 lg:px-16"
+        className="border-t border-white/10 bg-[#050505] px-6 sm:px-10 lg:px-16"
       >
 
-        <div className="mx-auto max-w-[1300px] py-16">
+        <div className="mx-auto max-w-[1300px] py-20">
 
           <div className="grid gap-12 md:grid-cols-4">
 
@@ -483,18 +491,17 @@ const Home = () => {
 
               <div className="flex items-center gap-3">
 
-                <Dumbbell
-                  size={27}
-                  className="text-[#E7AE4F]"
-                />
+                <div className="flex h-11 w-11 items-center justify-center rounded-sm bg-[#E7AE4F]/10 border border-[#E7AE4F]/20 text-[#E7AE4F]">
+                  <Dumbbell size={24} />
+                </div>
 
                 <div>
 
-                  <div className="font-serif text-xl">
+                  <div className="font-serif text-xl tracking-wider">
                     DYNAMICS
                   </div>
 
-                  <div className="text-[9px] tracking-[0.35em] text-[#E7AE4F]">
+                  <div className="text-[9px] font-bold tracking-[0.35em] text-[#E7AE4F]">
                     FITNESS CLUB
                   </div>
 
@@ -502,7 +509,7 @@ const Home = () => {
 
               </div>
 
-              <p className="mt-6 max-w-md text-sm leading-7 text-white/40">
+              <p className="mt-6 max-w-md text-sm leading-7 text-white/40 font-light">
                 A premium fitness environment built
                 for people who take their performance
                 seriously.
@@ -510,14 +517,14 @@ const Home = () => {
 
               {/* SOCIAL ICONS */}
 
-              <div className="mt-7 flex items-center gap-4">
+              <div className="mt-8 flex items-center gap-4">
 
                 {/* INSTAGRAM */}
 
                 <a
                   href="#"
                   aria-label="Instagram"
-                  className="flex h-10 w-10 items-center justify-center border border-white/[0.1] transition hover:border-[#E7AE4F]/50 hover:text-[#E7AE4F]"
+                  className="flex h-10 w-10 items-center justify-center border border-white/10 bg-white/[0.02] text-white/70 transition-all duration-300 hover:border-[#E7AE4F]/50 hover:bg-[#E7AE4F]/10 hover:text-[#E7AE4F]"
                 >
                   <svg
                     width="17"
@@ -556,7 +563,7 @@ const Home = () => {
                 <a
                   href="#"
                   aria-label="Facebook"
-                  className="flex h-10 w-10 items-center justify-center border border-white/[0.1] transition hover:border-[#E7AE4F]/50 hover:text-[#E7AE4F]"
+                  className="flex h-10 w-10 items-center justify-center border border-white/10 bg-white/[0.02] text-white/70 transition-all duration-300 hover:border-[#E7AE4F]/50 hover:bg-[#E7AE4F]/10 hover:text-[#E7AE4F]"
                 >
                   <svg
                     width="17"
@@ -576,11 +583,11 @@ const Home = () => {
 
             <div>
 
-              <h3 className="text-xs uppercase tracking-[0.25em] text-[#E7AE4F]">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E7AE4F]">
                 Explore
               </h3>
 
-              <div className="mt-6 flex flex-col gap-4">
+              <div className="mt-6 flex flex-col gap-3.5">
 
                 <button
                   type="button"
@@ -591,7 +598,7 @@ const Home = () => {
                         behavior: "smooth",
                       })
                   }
-                  className="text-left text-sm text-white/45 transition hover:text-white"
+                  className="text-left text-sm text-white/50 transition-colors duration-200 hover:text-white"
                 >
                   About
                 </button>
@@ -605,7 +612,7 @@ const Home = () => {
                         behavior: "smooth",
                       })
                   }
-                  className="text-left text-sm text-white/45 transition hover:text-white"
+                  className="text-left text-sm text-white/50 transition-colors duration-200 hover:text-white"
                 >
                   Programs
                 </button>
@@ -619,14 +626,14 @@ const Home = () => {
                         behavior: "smooth",
                       })
                   }
-                  className="text-left text-sm text-white/45 transition hover:text-white"
+                  className="text-left text-sm text-white/50 transition-colors duration-200 hover:text-white"
                 >
                   Membership
                 </button>
 
                 <Link
                   to="/login"
-                  className="text-sm text-white/45 transition hover:text-white"
+                  className="text-sm text-white/50 transition-colors duration-200 hover:text-white"
                 >
                   Member Login
                 </Link>
@@ -639,21 +646,21 @@ const Home = () => {
 
             <div>
 
-              <h3 className="text-xs uppercase tracking-[0.25em] text-[#E7AE4F]">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E7AE4F]">
                 Contact
               </h3>
 
-              <div className="mt-6 flex flex-col gap-4 text-sm text-white/45">
+              <div className="mt-6 flex flex-col gap-3.5 text-sm text-white/50 font-light">
 
                 <span>
                   Addis Ababa, Ethiopia
                 </span>
 
-                <span>
+                <span className="hover:text-white/80 transition-colors">
                   +251 900 000 000
                 </span>
 
-                <span>
+                <span className="hover:text-white/80 transition-colors">
                   hello@dynamicsgym.com
                 </span>
 
@@ -663,14 +670,14 @@ const Home = () => {
 
           </div>
 
-          <div className="mt-14 flex flex-col justify-between gap-4 border-t border-white/[0.07] pt-7 text-xs text-white/25 sm:flex-row">
+          <div className="mt-16 flex flex-col justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/30 font-light sm:flex-row">
 
             <span>
               © {new Date().getFullYear()} Dynamics Gym.
               All rights reserved.
             </span>
 
-            <span>
+            <span className="tracking-widest uppercase text-[10px] text-[#E7AE4F]/70 font-semibold">
               Train. Perform. Evolve.
             </span>
 
@@ -695,17 +702,17 @@ const Stat = ({
   label,
 }) => {
   return (
-    <div className="border-r border-white/[0.07] px-6 py-10 last:border-r-0">
+    <div className="group border-r border-white/10 px-8 py-12 last:border-r-0 transition-colors duration-300 hover:bg-white/[0.02]">
 
-      <div className="mb-4 text-[9px] tracking-[0.3em] text-[#E7AE4F]">
+      <div className="mb-4 text-[10px] font-bold tracking-[0.3em] text-[#E7AE4F]">
         {number}
       </div>
 
-      <div className="font-serif text-2xl sm:text-3xl">
+      <div className="font-serif text-3xl sm:text-4xl tracking-tight text-white transition-transform duration-300 group-hover:translate-x-1">
         {value}
       </div>
 
-      <div className="mt-2 text-xs text-white/35">
+      <div className="mt-2 text-xs text-white/40 font-light tracking-wide">
         {label}
       </div>
 
@@ -725,33 +732,35 @@ const ProgramCard = ({
   image,
 }) => {
   return (
-    <div className="group relative h-[500px] overflow-hidden">
+    <div className="group relative h-[520px] overflow-hidden rounded-sm border border-white/10 bg-[#080808]">
 
       <img
         src={image}
         alt={title}
-        className="absolute inset-0 h-full w-full object-cover grayscale-[20%] transition-transform duration-700 group-hover:scale-105"
+        className="absolute inset-0 h-full w-full object-cover grayscale-[20%] transition-all duration-700 group-hover:scale-105 group-hover:grayscale-0"
       />
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10 transition-opacity duration-500 group-hover:opacity-90" />
 
-      <div className="absolute left-6 top-6 text-xs tracking-[0.2em] text-[#E7AE4F]">
+      <div className="absolute left-6 top-6 rounded-full border border-[#E7AE4F]/30 bg-black/50 backdrop-blur-md px-3 py-1 text-[10px] font-bold tracking-[0.2em] text-[#E7AE4F]">
         {number}
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 p-7">
+      <div className="absolute bottom-0 left-0 right-0 p-8 transition-transform duration-500 group-hover:translate-y-[-4px]">
 
-        <h3 className="font-serif text-3xl">
+        <h3 className="font-serif text-3xl text-white">
           {title}
         </h3>
 
-        <p className="mt-3 max-w-sm text-sm leading-6 text-white/50">
+        <p className="mt-3 max-w-sm text-sm leading-6 text-white/60 font-light">
           {description}
         </p>
 
-        <div className="mt-6 flex items-center gap-2 text-xs text-[#E7AE4F]">
-          Explore Program
-          <ArrowRight size={14} />
+        <div className="mt-6 flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#E7AE4F]">
+          <span className="border-b border-[#E7AE4F]/30 pb-0.5 transition-all duration-300 group-hover:border-[#E7AE4F]">
+            Explore Program
+          </span>
+          <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1.5" />
         </div>
 
       </div>
@@ -774,70 +783,73 @@ const MembershipCard = ({
 }) => {
   return (
     <div
-      className={`relative border p-7 ${
+      className={`relative flex flex-col justify-between border p-8 transition-all duration-500 ${
         featured
-          ? "border-[#E7AE4F]/60 bg-[#E7AE4F]/[0.06]"
-          : "border-white/[0.09] bg-white/[0.02]"
+          ? "border-[#E7AE4F] bg-gradient-to-b from-[#E7AE4F]/[0.12] via-[#E7AE4F]/[0.04] to-transparent shadow-[0_0_40px_rgba(231,174,79,0.12)] md:-translate-y-2"
+          : "border-white/10 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]"
       }`}
     >
 
       {featured && (
-        <div className="absolute right-0 top-0 bg-[#E7AE4F] px-4 py-2 text-[9px] font-bold tracking-[0.2em] text-black">
-          MOST POPULAR
+        <div className="absolute right-0 top-0 bg-[#E7AE4F] px-4 py-1.5 text-[9px] font-extrabold tracking-[0.25em] text-black uppercase shadow-md">
+          Most Popular
         </div>
       )}
 
-      <h3 className="font-serif text-2xl">
-        {title}
-      </h3>
+      <div>
 
-      <div className="mt-6">
+        <h3 className="font-serif text-2xl tracking-wide text-white">
+          {title}
+        </h3>
 
-        <span className="text-3xl font-semibold">
-          {price}
-        </span>
+        <div className="mt-6 flex items-baseline">
 
-        <span className="ml-2 text-xs text-white/35">
-          ETB / month
-        </span>
+          <span className="text-4xl font-bold tracking-tight text-white">
+            {price}
+          </span>
 
-      </div>
+          <span className="ml-2 text-xs font-light text-white/40 uppercase tracking-wider">
+            ETB / month
+          </span>
 
-      <p className="mt-5 min-h-[72px] text-sm leading-6 text-white/40">
-        {description}
-      </p>
+        </div>
 
-      <div className="my-6 border-t border-white/[0.08]" />
+        <p className="mt-5 min-h-[64px] text-sm leading-6 text-white/50 font-light">
+          {description}
+        </p>
 
-      <div className="space-y-3">
+        <div className="my-6 border-t border-white/10" />
 
-        {features.map((feature) => (
-          <div
-            key={feature}
-            className="flex items-center gap-3 text-sm text-white/55"
-          >
-            <Check
-              size={15}
-              className="text-[#E7AE4F]"
-            />
+        <div className="space-y-3.5">
 
-            {feature}
+          {features.map((feature) => (
+            <div
+              key={feature}
+              className="flex items-center gap-3 text-sm text-white/70 font-light"
+            >
+              <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E7AE4F]/10 text-[#E7AE4F]">
+                <Check size={13} />
+              </div>
 
-          </div>
-        ))}
+              {feature}
+
+            </div>
+          ))}
+
+        </div>
 
       </div>
 
       <Link
         to="/register"
-        className={`mt-8 flex w-full items-center justify-center gap-2 py-3.5 text-sm font-semibold transition ${
+        className={`group mt-10 flex w-full items-center justify-center gap-2 py-4 text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
           featured
-            ? "bg-[#E7AE4F] text-black hover:bg-[#F2BD62]"
-            : "border border-white/[0.12] text-white hover:border-[#E7AE4F]/50 hover:text-[#E7AE4F]"
+            ? "bg-[#E7AE4F] text-black hover:bg-[#F2BD62] hover:shadow-[0_0_20px_rgba(231,174,79,0.3)]"
+            : "border border-white/20 text-white hover:border-[#E7AE4F] hover:text-[#E7AE4F] hover:bg-[#E7AE4F]/5"
         }`}
       >
         Choose Plan
-        <ArrowRight size={15} />
+        <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
       </Link>
 
     </div>
@@ -845,4 +857,3 @@ const MembershipCard = ({
 };
 
 export default Home;
-

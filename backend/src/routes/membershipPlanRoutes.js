@@ -26,7 +26,8 @@ router.get(
   requireRole(
     "admin",
     "manager",
-    "receptionist"
+    "receptionist",
+    "member"
   ),
   getMembershipPlans
 );

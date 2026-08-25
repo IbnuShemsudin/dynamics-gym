@@ -23,7 +23,7 @@ const PublicRoute = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#080808] flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-[#080808]">
 
         <div className="text-center">
 
@@ -41,7 +41,7 @@ const PublicRoute = () => {
 
   /*
   |--------------------------------------------------------------------------
-  | ONLY AUTH PAGES ARE RESTRICTED
+  | ONLY LOGIN AND REGISTER ARE AUTH-ONLY
   |--------------------------------------------------------------------------
   */
 
@@ -57,7 +57,7 @@ const PublicRoute = () => {
 
   /*
   |--------------------------------------------------------------------------
-  | LOGGED-IN USER VISITS LOGIN/REGISTER
+  | LOGGED-IN USER VISITS LOGIN / REGISTER
   |--------------------------------------------------------------------------
   */
 
@@ -65,17 +65,69 @@ const PublicRoute = () => {
     user &&
     isAuthOnlyRoute
   ) {
-    return (
-      <Navigate
-        to="/redirect"
-        replace
-      />
-    );
+    const role =
+      user?.role?.toLowerCase();
+
+    /*
+    |--------------------------------------------------------------------------
+    | ADMIN / STAFF
+    |--------------------------------------------------------------------------
+    */
+
+    if (
+      role === "admin" ||
+      role === "manager" ||
+      role === "receptionist"
+    ) {
+      return (
+        <Navigate
+          to="/dashboard"
+          replace
+        />
+      );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | MEMBER
+    |--------------------------------------------------------------------------
+    */
+
+    if (role === "member") {
+      return (
+        <Navigate
+          to="/"
+          replace
+        />
+      );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | TRAINER
+    |--------------------------------------------------------------------------
+    */
+
+    if (role === "trainer") {
+      return (
+        <Navigate
+          to="/"
+          replace
+        />
+      );
+    }
   }
 
   /*
   |--------------------------------------------------------------------------
   | PUBLIC PAGE
+  |--------------------------------------------------------------------------
+  |
+  | IMPORTANT:
+  |
+  | Logged-in members are still allowed
+  | to visit the public website.
+  |
   |--------------------------------------------------------------------------
   */
 

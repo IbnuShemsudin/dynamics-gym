@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Routes,
@@ -15,6 +14,11 @@ import Register from "./pages/public/Register";
 import Membership from "./pages/public/Membership";
 import Payment from "./pages/public/Payment";
 import Checkout from "./pages/public/Checkout";
+
+// ============================================================
+// MEMBER PAGES
+// ============================================================
+
 import MemberDashboard from "./pages/member/MemberDashboard";
 
 // ============================================================
@@ -24,7 +28,7 @@ import MemberDashboard from "./pages/member/MemberDashboard";
 import Login from "./pages/Login";
 
 // ============================================================
-// DASHBOARD PAGES
+// ADMIN / MANAGEMENT DASHBOARD PAGES
 // ============================================================
 
 import Dashboard from "./pages/Dashboard";
@@ -46,7 +50,7 @@ import Trainers from "./pages/Trainers";
 import TrainingSessions from "./pages/TrainingSessions";
 
 import Reports from "./pages/Reports";
-
+import Settings from "./pages/Settings";
 // ============================================================
 // ROUTE GUARDS
 // ============================================================
@@ -140,10 +144,20 @@ function App() {
 
 
         {/* ====================================================
-            PROTECTED DASHBOARD
+            ADMIN / MANAGEMENT DASHBOARD
         ==================================================== */}
 
-        <Route element={<ProtectedRoute />}>
+        <Route
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                "admin",
+                "manager",
+                "receptionist",
+              ]}
+            />
+          }
+        >
 
           <Route
             path="/dashboard"
@@ -254,23 +268,36 @@ function App() {
                 SETTINGS
             ================================================== */}
 
-            <Route
+                      <Route
               path="settings"
-              element={
-                <Placeholder title="Settings" />
-              }
+              element={<Settings />}
             />
 
           </Route>
 
         </Route>
 
-<Route element={<ProtectedRoute />}>
-  <Route
-    path="/member-dashboard"
-    element={<MemberDashboard />}
-  />
-</Route>
+
+        {/* ====================================================
+            MEMBER AREA
+        ==================================================== */}
+
+        <Route
+          element={
+            <ProtectedRoute
+              allowedRoles={["member"]}
+            />
+          }
+        >
+
+          <Route
+            path="/member-dashboard"
+            element={<MemberDashboard />}
+          />
+
+        </Route>
+
+
         {/* ====================================================
             FALLBACK
         ==================================================== */}

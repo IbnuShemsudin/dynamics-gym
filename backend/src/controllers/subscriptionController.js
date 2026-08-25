@@ -34,13 +34,46 @@ export const createSubscription = async (
   res
 ) => {
   try {
-    const {
+    let {
       memberId,
       planId,
       startDate,
       autoRenew,
       notes,
     } = req.body;
+
+    if (
+      req.user?.role === "member"
+    ) {
+      const memberProfile =
+        await Member.findOne({
+          user: req.user._id,
+          isArchived: false,
+        });
+
+      if (!memberProfile) {
+        return res.status(404).json({
+          success: false,
+          message:
+            "Your gym member profile could not be found.",
+        });
+      }
+
+      memberId =
+        memberId || memberProfile._id.toString();
+
+      if (
+        memberId &&
+        memberId.toString() !==
+          memberProfile._id.toString()
+      ) {
+        return res.status(403).json({
+          success: false,
+          message:
+            "You can only create a subscription for your own member profile.",
+        });
+      }
+    }
 
     /*
     |--------------------------------------------------------------------------

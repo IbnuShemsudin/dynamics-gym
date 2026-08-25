@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+
 import { login } from "../api/authApi";
+import { useAuth } from "../context/AuthContext";
 
 const Login = () => {
   const navigate = useNavigate();
+
+  const { setAuthSession } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -15,6 +19,8 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (loading) return;
+
     setLoading(true);
     setMessage("");
     setMessageType("");
@@ -25,17 +31,31 @@ const Login = () => {
       console.log("========== LOGIN START ==========");
       console.log("Email:", cleanEmail);
 
-      const response = await login(cleanEmail, password);
+      const response = await login(
+        cleanEmail,
+        password
+      );
 
-      console.log("LOGIN RESPONSE:", response);
+      console.log(
+        "LOGIN RESPONSE:",
+        response
+      );
 
       if (!response?.success) {
         throw new Error(
-          response?.message || "Invalid email or password."
+          response?.message ||
+            "Invalid email or password."
         );
       }
 
-      const authData = response?.data || {};
+      /*
+      |--------------------------------------------------------------------------
+      | GET AUTH DATA
+      |--------------------------------------------------------------------------
+      */
+
+      const authData =
+        response?.data || {};
 
       const accessToken =
         authData.accessToken ||
@@ -44,12 +64,19 @@ const Login = () => {
 
       const refreshToken =
         authData.refreshToken ||
-        response.refreshToken;
+        response.refreshToken ||
+        null;
 
       const user =
         authData.user ||
         response.user ||
         null;
+
+      /*
+      |--------------------------------------------------------------------------
+      | VALIDATE RESPONSE
+      |--------------------------------------------------------------------------
+      */
 
       if (!accessToken) {
         throw new Error(
@@ -63,13 +90,18 @@ const Login = () => {
         );
       }
 
-      const role = user?.role?.toLowerCase();
+      const role =
+        user?.role?.toLowerCase();
 
-      console.log("=================================");
-      console.log("LOGGED IN USER:", user);
-      console.log("USER ROLE:", role);
-      console.log("USER ID:", user?._id || user?.id);
-      console.log("=================================");
+      console.log(
+        "LOGGED IN USER:",
+        user
+      );
+
+      console.log(
+        "USER ROLE:",
+        role
+      );
 
       /*
       |--------------------------------------------------------------------------
@@ -78,54 +110,29 @@ const Login = () => {
       */
 
       if (role === "trainer") {
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        localStorage.removeItem("user");
-
         setMessage(
           "Trainer accounts cannot access the management system. Please use the trainer portal."
         );
 
         setMessageType("error");
+
         return;
       }
 
       /*
       |--------------------------------------------------------------------------
-      | SAVE AUTHENTICATION
+      | SAVE AUTH SESSION
       |--------------------------------------------------------------------------
       */
 
-      localStorage.setItem(
-        "accessToken",
-        accessToken
-      );
-
-      if (refreshToken) {
-        localStorage.setItem(
-          "refreshToken",
-          refreshToken
-        );
-      }
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(user)
-      );
-
-      console.log("AUTHENTICATION SAVED");
-      console.log(
-        "accessToken:",
-        localStorage.getItem("accessToken")
-          ? "YES"
-          : "NO"
-      );
+      setAuthSession({
+        accessToken,
+        refreshToken,
+        user,
+      });
 
       console.log(
-        "user:",
-        localStorage.getItem("user")
-          ? "YES"
-          : "NO"
+        "AUTH SESSION SAVED"
       );
 
       /*
@@ -135,87 +142,62 @@ const Login = () => {
       */
 
       setMessage(
-        `Welcome back, ${user.firstName || "Member"}!`
+        `Welcome back, ${
+          user.firstName || "Member"
+        }!`
       );
 
       setMessageType("success");
 
       /*
       |--------------------------------------------------------------------------
-      | ROLE-BASED REDIRECTION
+      | ROLE BASED REDIRECT
       |--------------------------------------------------------------------------
       */
 
-      setTimeout(() => {
-        switch (role) {
-          /*
-          |----------------------------------------------------
-          | ADMIN
-          |----------------------------------------------------
-          */
+      if (
+        role === "admin" ||
+        role === "manager" ||
+        role === "receptionist"
+      ) {
+        console.log(
+          "REDIRECTING TO ADMIN DASHBOARD"
+        );
 
-          case "admin":
-            navigate("/dashboard", {
-              replace: true,
-            });
-            break;
+        navigate("/dashboard", {
+          replace: true,
+        });
 
-          /*
-          |----------------------------------------------------
-          | MANAGER
-          |----------------------------------------------------
-          */
+        return;
+      }
 
-          case "manager":
-            navigate("/dashboard", {
-              replace: true,
-            });
-            break;
+      /*
+      |--------------------------------------------------------------------------
+      | MEMBER
+      |--------------------------------------------------------------------------
+      */
 
-          /*
-          |----------------------------------------------------
-          | RECEPTIONIST
-          |----------------------------------------------------
-          */
+      if (role === "member") {
+        console.log(
+          "REDIRECTING TO PUBLIC WEBSITE"
+        );
 
-          case "receptionist":
-            navigate("/dashboard", {
-              replace: true,
-            });
-            break;
+        navigate("/", {
+          replace: true,
+        });
 
-          /*
-          |----------------------------------------------------
-          | MEMBER
-          |----------------------------------------------------
-          */
+        return;
+      }
 
-          case "member":
-            navigate("/member-dashboard", {
-              replace: true,
-            });
-            break;
+      /*
+      |--------------------------------------------------------------------------
+      | UNKNOWN ROLE
+      |--------------------------------------------------------------------------
+      */
 
-          /*
-          |----------------------------------------------------
-          | UNKNOWN ROLE
-          |----------------------------------------------------
-          */
-
-          default:
-            console.warn(
-              "Unknown user role:",
-              role
-            );
-
-            setMessage(
-              "Your account role is not configured. Please contact the administrator."
-            );
-
-            setMessageType("error");
-            break;
-        }
-      }, 500);
+      throw new Error(
+        "Your account role is not configured. Please contact the administrator."
+      );
     } catch (error) {
       console.error(
         "========== LOGIN ERROR =========="
@@ -255,6 +237,7 @@ const Login = () => {
         {/* Logo */}
 
         <div className="mb-8 text-center">
+
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-xl font-black text-slate-950">
             DG
           </div>
@@ -266,6 +249,7 @@ const Login = () => {
           <p className="mt-2 text-slate-400">
             Management System
           </p>
+
         </div>
 
         {/* Login Card */}
@@ -274,6 +258,7 @@ const Login = () => {
           onSubmit={handleSubmit}
           className="rounded-3xl bg-white p-8 shadow-2xl"
         >
+
           <h2 className="text-2xl font-bold text-slate-900">
             Sign in
           </h2>
@@ -285,6 +270,7 @@ const Login = () => {
           {/* Email */}
 
           <div className="mt-6">
+
             <label className="mb-2 block text-sm font-medium text-slate-700">
               Email
             </label>
@@ -301,11 +287,13 @@ const Login = () => {
               autoComplete="email"
               className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
             />
+
           </div>
 
           {/* Password */}
 
           <div className="mt-5">
+
             <label className="mb-2 block text-sm font-medium text-slate-700">
               Password
             </label>
@@ -322,6 +310,7 @@ const Login = () => {
               autoComplete="current-password"
               className="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10"
             />
+
           </div>
 
           {/* Message */}
@@ -353,6 +342,7 @@ const Login = () => {
           {/* Register */}
 
           <div className="mt-6 text-center">
+
             <p className="text-sm text-slate-500">
               Don't have an account?
 
@@ -363,8 +353,11 @@ const Login = () => {
                 Create account
               </Link>
             </p>
+
           </div>
+
         </form>
+
       </div>
     </div>
   );

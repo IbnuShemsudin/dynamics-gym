@@ -12,15 +12,19 @@ const ProtectedRoute = () => {
     isAuthenticated,
   } = useAuth();
 
-  const location = useLocation();
+  const location =
+    useLocation();
 
-  // ============================================================
-  // AUTH CHECK IN PROGRESS
-  // ============================================================
+  /*
+  |--------------------------------------------------------------------------
+  | CHECKING AUTHENTICATION
+  |--------------------------------------------------------------------------
+  */
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#080808] flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-[#080808]">
+
         <div className="text-center">
 
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-white/10 border-t-[#E7AE4F]" />
@@ -30,13 +34,16 @@ const ProtectedRoute = () => {
           </p>
 
         </div>
+
       </div>
     );
   }
 
-  // ============================================================
-  // NOT AUTHENTICATED
-  // ============================================================
+  /*
+  |--------------------------------------------------------------------------
+  | NOT LOGGED IN
+  |--------------------------------------------------------------------------
+  */
 
   if (!isAuthenticated) {
     return (
@@ -44,15 +51,18 @@ const ProtectedRoute = () => {
         to="/login"
         replace
         state={{
-          from: location.pathname,
+          from:
+            location.pathname,
         }}
       />
     );
   }
 
-  // ============================================================
-  // AUTHENTICATED
-  // ============================================================
+  /*
+  |--------------------------------------------------------------------------
+  | AUTHENTICATED
+  |--------------------------------------------------------------------------
+  */
 
   return <Outlet />;
 };

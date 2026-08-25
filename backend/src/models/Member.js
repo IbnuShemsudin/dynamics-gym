@@ -105,8 +105,6 @@ const memberSchema = new mongoose.Schema(
       enum: [
         "male",
         "female",
-        "other",
-        "prefer_not_to_say",
       ],
     },
 

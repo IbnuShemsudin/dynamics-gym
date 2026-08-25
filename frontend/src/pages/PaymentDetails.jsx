@@ -18,7 +18,9 @@ import {
 } from "lucide-react";
 
 import {
+  approvePayment,
   getPayment,
+  rejectPayment,
   refundPayment,
 } from "../api/paymentApi";
 
@@ -33,6 +35,12 @@ const PaymentDetails = () => {
 
   const [showRefundModal, setShowRefundModal] =
     useState(false);
+
+  const [showRejectModal, setShowRejectModal] =
+    useState(false);
+
+  const [rejectReason, setRejectReason] =
+    useState("");
 
   const [refundReason, setRefundReason] =
     useState("");
@@ -125,6 +133,59 @@ const PaymentDetails = () => {
       setError(
         err?.response?.data?.message ||
           "Unable to refund payment."
+      );
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleApprove = async () => {
+    try {
+      setActionLoading(true);
+      setError("");
+
+      const response = await approvePayment(id);
+      const approvedPayment = response?.data?.payment;
+
+      if (approvedPayment) {
+        setPayment(approvedPayment);
+      } else {
+        await loadPayment();
+      }
+    } catch (err) {
+      setError(
+        err?.response?.data?.message ||
+          "Unable to approve payment."
+      );
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleReject = async () => {
+    try {
+      setActionLoading(true);
+      setError("");
+
+      const response = await rejectPayment(
+        id,
+        rejectReason
+      );
+
+      const rejectedPayment = response?.data?.payment;
+
+      if (rejectedPayment) {
+        setPayment(rejectedPayment);
+      } else {
+        await loadPayment();
+      }
+
+      setShowRejectModal(false);
+      setRejectReason("");
+    } catch (err) {
+      setError(
+        err?.response?.data?.message ||
+          "Unable to reject payment."
       );
     } finally {
       setActionLoading(false);
@@ -511,6 +572,24 @@ const PaymentDetails = () => {
 
           </div>
 
+          {payment.proofImage && (
+            <div className="rounded-2xl border border-white/[0.06] bg-[#1d2027] p-6">
+              <SectionHeader
+                icon={FileText}
+                title="Payment Screenshot"
+                subtitle="Proof submitted by member"
+              />
+
+              <div className="mt-5 overflow-hidden rounded-xl border border-white/[0.06] bg-[#15171c] p-3">
+                <img
+                  src={payment.proofImage}
+                  alt="Payment proof"
+                  className="max-h-[420px] w-full rounded-lg object-contain"
+                />
+              </div>
+            </div>
+          )}
+
           {/* Notes */}
 
           {payment.notes && (
@@ -595,6 +674,52 @@ const PaymentDetails = () => {
             </h2>
 
             <div className="mt-5 space-y-2">
+
+              {payment.status === "pending" && (
+                <>
+                  <button
+                    disabled={actionLoading}
+                    onClick={handleApprove}
+                    className="flex w-full items-center gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-left transition hover:bg-emerald-500/15 disabled:opacity-50"
+                  >
+                    <CheckCircle2
+                      size={16}
+                      className="text-emerald-400"
+                    />
+
+                    <div>
+                      <p className="text-xs font-semibold text-emerald-400">
+                        Approve Payment
+                      </p>
+
+                      <p className="mt-0.5 text-[10px] text-zinc-600">
+                        Mark as received and active
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    disabled={actionLoading}
+                    onClick={() => setShowRejectModal(true)}
+                    className="flex w-full items-center gap-3 rounded-xl border border-red-500/10 bg-red-500/5 px-4 py-3 text-left transition hover:bg-red-500/10 disabled:opacity-50"
+                  >
+                    <Ban
+                      size={16}
+                      className="text-red-400"
+                    />
+
+                    <div>
+                      <p className="text-xs font-semibold text-red-400">
+                        Reject Payment
+                      </p>
+
+                      <p className="mt-0.5 text-[10px] text-zinc-600">
+                        Ask for a corrected screenshot or transfer
+                      </p>
+                    </div>
+                  </button>
+                </>
+              )}
 
               {/* Refund */}
 
@@ -721,6 +846,50 @@ const PaymentDetails = () => {
         </div>
 
       </div>
+
+      {showRejectModal && (
+        <Modal
+          title="Reject Payment"
+          description="Tell the member why the payment proof was rejected and ask them to resubmit a corrected screenshot or transfer."
+          icon={Ban}
+          danger
+          onClose={() => setShowRejectModal(false)}
+        >
+          <textarea
+            value={rejectReason}
+            onChange={(event) => setRejectReason(event.target.value)}
+            rows={4}
+            placeholder="Reason for rejection..."
+            className="mt-4 w-full resize-none rounded-xl border border-white/[0.06] bg-[#15171c] p-4 text-sm text-white outline-none placeholder:text-zinc-700 focus:border-red-500/30"
+          />
+
+          <div className="mt-4 flex gap-2">
+            <button
+              type="button"
+              disabled={actionLoading}
+              onClick={() => setShowRejectModal(false)}
+              className="flex-1 rounded-xl border border-white/[0.06] px-4 py-3 text-xs font-bold text-zinc-400 transition hover:text-white disabled:opacity-50"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              disabled={actionLoading || !rejectReason.trim()}
+              onClick={handleReject}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-500 px-4 py-3 text-xs font-bold text-white disabled:opacity-50"
+            >
+              {actionLoading ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Ban size={15} />
+              )}
+
+              Reject Payment
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {/* ---------------------------------
           Refund Modal

@@ -4,59 +4,134 @@ import Payment from "../models/Payment.js";
 import Member from "../models/Member.js";
 import Subscription from "../models/Subscription.js";
 
-/* ============================================================
-   HELPERS
-============================================================ */
+// -----------------------------------------
+// Helper: Populate Payment
+// -----------------------------------------
 
-const isValidObjectId = (id) => {
-  return mongoose.Types.ObjectId.isValid(id);
+const populatePayment = async (id) => {
+  return await Payment.findById(id)
+    .populate({
+      path: "member",
+      populate: {
+        path: "user",
+        select:
+          "firstName lastName email phone profileImage",
+      },
+    })
+    .populate({
+      path: "subscription",
+      populate: {
+        path: "plan",
+      },
+    })
+    .populate({
+      path: "receivedBy",
+      select:
+        "firstName lastName email role",
+    })
+    .populate({
+      path: "reviewedBy",
+      select:
+        "firstName lastName email role",
+    });
 };
 
-const calculateCompletedPayments = async (subscriptionId) => {
-  const payments = await Payment.find({
+// -----------------------------------------
+// Helper: Calculate Completed Payments
+// -----------------------------------------
+
+const calculateCompletedPayments = async (
+  subscriptionId,
+  excludePaymentId = null
+) => {
+  const filter = {
     subscription: subscriptionId,
     status: "completed",
-  });
+  };
+
+  if (excludePaymentId) {
+    filter._id = {
+      $ne: excludePaymentId,
+    };
+  }
+
+  const payments =
+    await Payment.find(filter);
 
   return payments.reduce(
-    (total, payment) => total + Number(payment.amount || 0),
+    (total, payment) =>
+      total + Number(payment.amount || 0),
     0
   );
 };
 
-const updateSubscriptionPaymentStatus = async (subscription) => {
-  const totalPaid = await calculateCompletedPayments(
-    subscription._id
-  );
+// -----------------------------------------
+// Helper: Update Subscription Payment State
+// -----------------------------------------
 
-  if (totalPaid <= 0) {
-    subscription.paymentStatus = "pending";
-    subscription.status = "pending";
-  } else if (totalPaid < subscription.price) {
-    subscription.paymentStatus = "partial";
-    subscription.status = "pending";
-  } else {
-    subscription.paymentStatus = "paid";
-    subscription.status = "active";
-  }
+const updateSubscriptionPaymentState =
+  async (subscription) => {
+    const totalPaid =
+      await calculateCompletedPayments(
+        subscription._id
+      );
 
-  await subscription.save();
+    if (totalPaid <= 0) {
+      subscription.paymentStatus =
+        "pending";
 
-  return {
-    totalPaid,
-    remainingBalance: Math.max(
-      Number(subscription.price || 0) - totalPaid,
-      0
-    ),
+      if (
+        subscription.status !==
+          "cancelled" &&
+        subscription.status !==
+          "suspended"
+      ) {
+        subscription.status =
+          "pending";
+      }
+    } else if (
+      totalPaid < subscription.price
+    ) {
+      subscription.paymentStatus =
+        "partial";
+
+      if (
+        subscription.status !==
+          "cancelled" &&
+        subscription.status !==
+          "suspended"
+      ) {
+        subscription.status =
+          "pending";
+      }
+    } else {
+      subscription.paymentStatus =
+        "paid";
+
+      if (
+        subscription.status !==
+          "cancelled" &&
+        subscription.status !==
+          "suspended"
+      ) {
+        subscription.status =
+          "active";
+      }
+    }
+
+    await subscription.save();
+
+    return totalPaid;
   };
-};
 
-/* ============================================================
-   CREATE PAYMENT
-   Staff/Admin manually records a completed payment
-============================================================ */
+// -----------------------------------------
+// Create Staff Payment
+// -----------------------------------------
 
-export const createPayment = async (req, res) => {
+export const createPayment = async (
+  req,
+  res
+) => {
   try {
     const {
       memberId,
@@ -68,9 +143,9 @@ export const createPayment = async (req, res) => {
       notes,
     } = req.body;
 
-    /* -----------------------------------------
-       Required fields
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Required fields
+    // -----------------------------------------
 
     if (
       !memberId ||
@@ -85,25 +160,31 @@ export const createPayment = async (req, res) => {
       });
     }
 
-    /* -----------------------------------------
-       Validate IDs
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Validate IDs
+    // -----------------------------------------
 
     if (
-      !isValidObjectId(memberId) ||
-      !isValidObjectId(subscriptionId)
+      !mongoose.Types.ObjectId.isValid(
+        memberId
+      ) ||
+      !mongoose.Types.ObjectId.isValid(
+        subscriptionId
+      )
     ) {
       return res.status(400).json({
         success: false,
-        message: "Invalid member or subscription ID.",
+        message:
+          "Invalid member or subscription ID.",
       });
     }
 
-    /* -----------------------------------------
-       Validate amount
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Validate amount
+    // -----------------------------------------
 
-    const paymentAmount = Number(amount);
+    const paymentAmount =
+      Number(amount);
 
     if (
       !Number.isFinite(paymentAmount) ||
@@ -111,13 +192,14 @@ export const createPayment = async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        message: "Payment amount must be greater than zero.",
+        message:
+          "Payment amount must be greater than zero.",
       });
     }
 
-    /* -----------------------------------------
-       Find member
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Find member
+    // -----------------------------------------
 
     const member = await Member.findOne({
       _id: memberId,
@@ -131,24 +213,26 @@ export const createPayment = async (req, res) => {
       });
     }
 
-    /* -----------------------------------------
-       Find subscription
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Find subscription
+    // -----------------------------------------
 
-    const subscription = await Subscription.findById(
-      subscriptionId
-    ).populate("plan");
+    const subscription =
+      await Subscription.findById(
+        subscriptionId
+      );
 
     if (!subscription) {
       return res.status(404).json({
         success: false,
-        message: "Subscription not found.",
+        message:
+          "Subscription not found.",
       });
     }
 
-    /* -----------------------------------------
-       Make sure subscription belongs to member
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Verify member ownership
+    // -----------------------------------------
 
     if (
       subscription.member.toString() !==
@@ -161,11 +245,14 @@ export const createPayment = async (req, res) => {
       });
     }
 
-    /* -----------------------------------------
-       Cancelled subscription
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Cancelled subscription
+    // -----------------------------------------
 
-    if (subscription.status === "cancelled") {
+    if (
+      subscription.status ===
+      "cancelled"
+    ) {
       return res.status(400).json({
         success: false,
         message:
@@ -173,15 +260,25 @@ export const createPayment = async (req, res) => {
       });
     }
 
-    /* -----------------------------------------
-       Calculate existing payments
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Calculate paid amount
+    // -----------------------------------------
 
     const totalPaid =
-      await calculateCompletedPayments(subscription._id);
+      await calculateCompletedPayments(
+        subscription._id
+      );
 
     const remaining =
-      Number(subscription.price || 0) - totalPaid;
+      Math.max(
+        subscription.price -
+          totalPaid,
+        0
+      );
+
+    // -----------------------------------------
+    // Already paid
+    // -----------------------------------------
 
     if (remaining <= 0) {
       return res.status(400).json({
@@ -191,103 +288,113 @@ export const createPayment = async (req, res) => {
       });
     }
 
-    /* -----------------------------------------
-       Prevent overpayment
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Prevent overpayment
+    // -----------------------------------------
 
-    if (paymentAmount > remaining) {
+    if (
+      paymentAmount > remaining
+    ) {
       return res.status(400).json({
         success: false,
         message:
-          `Payment exceeds remaining balance of ${remaining} ETB.`,
+          `Payment exceeds remaining balance of ${remaining} ${subscription.currency || "ETB"}.`,
       });
     }
 
-    /* -----------------------------------------
-       Create completed payment
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Create payment
+    // -----------------------------------------
 
-    const payment = await Payment.create({
-      member: member._id,
-      subscription: subscription._id,
+    const payment =
+      await Payment.create({
+        member:
+          member._id,
 
-      amount: paymentAmount,
+        subscription:
+          subscription._id,
 
-      currency:
-        subscription.currency || "ETB",
+        amount:
+          paymentAmount,
 
-      method,
+        currency:
+          subscription.currency ||
+          "ETB",
 
-      status: "completed",
+        method,
 
-      reference:
-        reference?.trim() || "",
+        status:
+          "completed",
 
-      paymentDate: paymentDate
-        ? new Date(paymentDate)
-        : new Date(),
+        reference:
+          typeof reference ===
+          "string"
+            ? reference.trim()
+            : "",
 
-      submittedAt: new Date(),
+        paymentDate:
+          paymentDate
+            ? new Date(paymentDate)
+            : new Date(),
 
-      receivedBy: req.user._id,
+        submittedAt:
+          new Date(),
 
-      reviewedAt: new Date(),
+        receivedBy:
+          req.user._id,
 
-      reviewedBy: req.user._id,
+        reviewedAt:
+          new Date(),
 
-      notes:
-        notes?.trim() || "",
-    });
+        reviewedBy:
+          req.user._id,
 
-    /* -----------------------------------------
-       Update subscription
-    ----------------------------------------- */
+        notes:
+          typeof notes ===
+          "string"
+            ? notes.trim()
+            : "",
+      });
+
+    // -----------------------------------------
+    // Update subscription
+    // -----------------------------------------
 
     const newTotalPaid =
-      totalPaid + paymentAmount;
+      totalPaid +
+      paymentAmount;
 
     if (
       newTotalPaid >=
-      Number(subscription.price || 0)
+      subscription.price
     ) {
-      subscription.paymentStatus = "paid";
-      subscription.status = "active";
+      subscription.paymentStatus =
+        "paid";
+
+      subscription.status =
+        "active";
     } else {
-      subscription.paymentStatus = "partial";
-      subscription.status = "pending";
+      subscription.paymentStatus =
+        "partial";
+
+      subscription.status =
+        "pending";
     }
 
     await subscription.save();
 
-    /* -----------------------------------------
-       Populate payment
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Populate payment
+    // -----------------------------------------
 
     const populatedPayment =
-      await Payment.findById(payment._id)
-        .populate({
-          path: "member",
-          populate: {
-            path: "user",
-            select:
-              "firstName lastName email phone profileImage",
-          },
-        })
-        .populate("subscription")
-        .populate({
-          path: "receivedBy",
-          select:
-            "firstName lastName email role",
-        })
-        .populate({
-          path: "reviewedBy",
-          select:
-            "firstName lastName email role",
-        });
+      await populatePayment(
+        payment._id
+      );
 
-    /* -----------------------------------------
-       Response
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Response
+    // -----------------------------------------
 
     return res.status(201).json({
       success: true,
@@ -296,7 +403,8 @@ export const createPayment = async (req, res) => {
         "Payment recorded successfully.",
 
       data: {
-        payment: populatedPayment,
+        payment:
+          populatedPayment,
 
         paymentSummary: {
           subscriptionPrice:
@@ -313,7 +421,7 @@ export const createPayment = async (req, res) => {
 
           remainingBalance:
             Math.max(
-              Number(subscription.price || 0) -
+              subscription.price -
                 newTotalPaid,
               0
             ),
@@ -340,355 +448,361 @@ export const createPayment = async (req, res) => {
   }
 };
 
-/* ============================================================
-   SUBMIT CUSTOMER PAYMENT
-   Member submits Telebirr / CBE Birr proof
-============================================================ */
+// -----------------------------------------
+// Customer Submit Payment
+// -----------------------------------------
 
-export const submitCustomerPayment = async (
-  req,
-  res
-) => {
-  try {
-    const {
-      memberId,
-      subscriptionId,
-      amount,
-      method,
-      reference,
-      notes,
-      proofImage,
-      proofPublicId,
-    } = req.body;
-
-    /* -----------------------------------------
-       Required fields
-    ----------------------------------------- */
-
-    if (
-      !memberId ||
-      !subscriptionId ||
-      amount === undefined ||
-      !method ||
-      !proofImage
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Member, subscription, amount, payment method and payment screenshot are required.",
-      });
-    }
-
-    /* -----------------------------------------
-       Validate IDs
-    ----------------------------------------- */
-
-    if (
-      !isValidObjectId(memberId) ||
-      !isValidObjectId(subscriptionId)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Invalid member or subscription ID.",
-      });
-    }
-
-    /* -----------------------------------------
-       Validate amount
-    ----------------------------------------- */
-
-    const paymentAmount =
-      Number(amount);
-
-    if (
-      !Number.isFinite(paymentAmount) ||
-      paymentAmount <= 0
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Payment amount must be greater than zero.",
-      });
-    }
-
-    /* -----------------------------------------
-       Validate customer payment method
-    ----------------------------------------- */
-
-    const allowedMethods = [
-      "telebirr",
-      "cbe_birr",
-    ];
-
-    if (!allowedMethods.includes(method)) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Customer payments are only supported through Telebirr or CBE Birr.",
-      });
-    }
-
-    /* -----------------------------------------
-       Find member
-    ----------------------------------------- */
-
-    const member =
-      await Member.findOne({
-        _id: memberId,
-        isArchived: false,
-      });
-
-    if (!member) {
-      return res.status(404).json({
-        success: false,
-        message:
-          "Member not found.",
-      });
-    }
-
-    /* -----------------------------------------
-       Find subscription
-    ----------------------------------------- */
-
-    const subscription =
-      await Subscription.findById(
-        subscriptionId
-      ).populate("plan");
-
-    if (!subscription) {
-      return res.status(404).json({
-        success: false,
-        message:
-          "Subscription not found.",
-      });
-    }
-
-    /* -----------------------------------------
-       Validate member ownership
-    ----------------------------------------- */
-
-    if (
-      subscription.member.toString() !==
-      member._id.toString()
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Subscription does not belong to this member.",
-      });
-    }
-
-    /* -----------------------------------------
-       Cancelled subscription
-    ----------------------------------------- */
-
-    if (
-      subscription.status ===
-      "cancelled"
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Cannot submit payment for a cancelled subscription.",
-      });
-    }
-
-    /* -----------------------------------------
-       Calculate completed payments
-    ----------------------------------------- */
-
-    const totalPaid =
-      await calculateCompletedPayments(
-        subscription._id
-      );
-
-    const remaining =
-      Number(subscription.price || 0) -
-      totalPaid;
-
-    if (remaining <= 0) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "This subscription has already been fully paid.",
-      });
-    }
-
-    /* -----------------------------------------
-       Prevent overpayment
-    ----------------------------------------- */
-
-    if (
-      paymentAmount >
-      remaining
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          `Payment exceeds remaining balance of ${remaining} ETB.`,
-      });
-    }
-
-    /* -----------------------------------------
-       Prevent duplicate pending payment
-    ----------------------------------------- */
-
-    const existingPending =
-      await Payment.findOne({
-        subscription:
-          subscription._id,
-
-        status: "pending",
-      });
-
-    if (existingPending) {
-      return res.status(400).json({
-        success: false,
-
-        message:
-          "You already have a payment waiting for approval for this subscription.",
-
-        data: {
-          paymentId:
-            existingPending._id,
-        },
-      });
-    }
-
-    /* -----------------------------------------
-       Create pending payment
-    ----------------------------------------- */
-
-    const payment =
-      await Payment.create({
-        member:
-          member._id,
-
-        subscription:
-          subscription._id,
-
-        amount:
-          paymentAmount,
-
-        currency:
-          subscription.currency ||
-          "ETB",
-
+export const submitCustomerPayment =
+  async (req, res) => {
+    try {
+      const {
+        memberId,
+        subscriptionId,
+        amount,
         method,
+        reference,
+        notes,
+        proofImage,
+        proofPublicId,
+      } = req.body;
 
-        status:
-          "pending",
+      // -----------------------------------------
+      // Required fields
+      // -----------------------------------------
 
-        reference:
-          reference?.trim() ||
-          "",
+      if (
+        !memberId ||
+        !subscriptionId ||
+        amount === undefined ||
+        !method ||
+        !proofImage
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Member, subscription, amount, payment method and payment screenshot are required.",
+        });
+      }
 
-        proofImage:
-          proofImage?.trim() ||
-          "",
+      // -----------------------------------------
+      // Validate IDs
+      // -----------------------------------------
 
-        proofPublicId:
-          proofPublicId?.trim() ||
-          "",
+      if (
+        !mongoose.Types.ObjectId.isValid(
+          memberId
+        ) ||
+        !mongoose.Types.ObjectId.isValid(
+          subscriptionId
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Invalid member or subscription ID.",
+        });
+      }
 
-        paymentDate:
-          new Date(),
+      // -----------------------------------------
+      // Amount
+      // -----------------------------------------
 
-        submittedAt:
-          new Date(),
+      const paymentAmount =
+        Number(amount);
 
-        receivedBy:
-          null,
+      if (
+        !Number.isFinite(
+          paymentAmount
+        ) ||
+        paymentAmount <= 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Payment amount must be greater than zero.",
+        });
+      }
 
-        reviewedAt:
-          null,
+      // -----------------------------------------
+      // Customer payment methods
+      // -----------------------------------------
 
-        reviewedBy:
-          null,
+      const allowedMethods = [
+        "telebirr",
+        "cbe_birr",
+        "other",
+      ];
 
-        rejectionReason:
-          "",
+      if (
+        !allowedMethods.includes(
+          method
+        )
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Customer payments are only supported through Telebirr or CBE Birr.",
+        });
+      }
 
-        notes:
-          notes?.trim() ||
-          "",
-      });
+      // -----------------------------------------
+      // Find member
+      // -----------------------------------------
 
-    /* -----------------------------------------
-       Populate payment
-    ----------------------------------------- */
+      const member =
+        await Member.findOne({
+          _id: memberId,
+          isArchived: false,
+        });
 
-    const populatedPayment =
-      await Payment.findById(
-        payment._id
-      )
-        .populate({
-          path: "member",
-          populate: {
-            path: "user",
-            select:
-              "firstName lastName email phone profileImage",
-          },
-        })
-        .populate("subscription");
+      if (!member) {
+        return res.status(404).json({
+          success: false,
+          message:
+            "Member not found.",
+        });
+      }
 
-    /* -----------------------------------------
-       Response
-    ----------------------------------------- */
+      // -----------------------------------------
+      // Find subscription
+      // -----------------------------------------
 
-    return res.status(201).json({
-      success: true,
+      const subscription =
+        await Subscription.findById(
+          subscriptionId
+        );
 
-      message:
-        "Payment submitted successfully. Your payment is waiting for approval.",
+      if (!subscription) {
+        return res.status(404).json({
+          success: false,
+          message:
+            "Subscription not found.",
+        });
+      }
 
-      data: {
-        payment:
-          populatedPayment,
+      // -----------------------------------------
+      // Verify ownership
+      // -----------------------------------------
 
-        paymentSummary: {
-          subscriptionPrice:
-            subscription.price,
+      if (
+        subscription.member.toString() !==
+        member._id.toString()
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Subscription does not belong to this member.",
+        });
+      }
 
-          previousPaid:
+      // -----------------------------------------
+      // Cancelled subscription
+      // -----------------------------------------
+
+      if (
+        subscription.status ===
+        "cancelled"
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Cannot submit payment for a cancelled subscription.",
+        });
+      }
+
+      // -----------------------------------------
+      // Calculate completed payments
+      // -----------------------------------------
+
+      const totalPaid =
+        await calculateCompletedPayments(
+          subscription._id
+        );
+
+      const remaining =
+        Math.max(
+          subscription.price -
             totalPaid,
+          0
+        );
 
-          submittedAmount:
+      if (remaining <= 0) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "This subscription has already been fully paid.",
+        });
+      }
+
+      // -----------------------------------------
+      // Prevent overpayment
+      // -----------------------------------------
+
+      if (
+        paymentAmount > remaining
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            `Payment exceeds remaining balance of ${remaining} ${subscription.currency || "ETB"}.`,
+        });
+      }
+
+      // -----------------------------------------
+      // Existing pending payment
+      // -----------------------------------------
+
+      const existingPending =
+        await Payment.findOne({
+          subscription:
+            subscription._id,
+
+          status:
+            "pending",
+        });
+
+      if (existingPending) {
+        return res.status(400).json({
+          success: false,
+
+          message:
+            "You already have a payment waiting for approval for this subscription.",
+
+          data: {
+            paymentId:
+              existingPending._id,
+          },
+        });
+      }
+
+      // -----------------------------------------
+      // Create pending payment
+      // -----------------------------------------
+
+      const payment =
+        await Payment.create({
+          member:
+            member._id,
+
+          subscription:
+            subscription._id,
+
+          amount:
             paymentAmount,
 
-          remainingBalance:
-            Math.max(
-              remaining -
-                paymentAmount,
-              0
-            ),
+          currency:
+            subscription.currency ||
+            "ETB",
 
-          paymentStatus:
+          method,
+
+          status:
             "pending",
 
-          subscriptionStatus:
-            subscription.status,
+          reference:
+            typeof reference ===
+            "string"
+              ? reference.trim()
+              : "",
+
+          proofImage:
+            typeof proofImage ===
+            "string"
+              ? proofImage.trim()
+              : "",
+
+          proofPublicId:
+            typeof proofPublicId ===
+            "string"
+              ? proofPublicId.trim()
+              : "",
+
+          paymentDate:
+            new Date(),
+
+          submittedAt:
+            new Date(),
+
+          receivedBy:
+            null,
+
+          reviewedAt:
+            null,
+
+          reviewedBy:
+            null,
+
+          rejectionReason:
+            "",
+
+          notes:
+            typeof notes ===
+            "string"
+              ? notes.trim()
+              : "",
+        });
+
+      // -----------------------------------------
+      // Populate
+      // -----------------------------------------
+
+      const populatedPayment =
+        await populatePayment(
+          payment._id
+        );
+
+      return res.status(201).json({
+        success: true,
+
+        message:
+          "Payment submitted successfully. Your payment is waiting for approval.",
+
+        data: {
+          payment:
+            populatedPayment,
+
+          paymentSummary: {
+            subscriptionPrice:
+              subscription.price,
+
+            previousPaid:
+              totalPaid,
+
+            submittedAmount:
+              paymentAmount,
+
+            remainingBalance:
+              Math.max(
+                remaining -
+                  paymentAmount,
+                0
+              ),
+
+            paymentStatus:
+              "pending",
+
+            subscriptionStatus:
+              subscription.status,
+          },
         },
-      },
-    });
-  } catch (error) {
-    console.error(
-      "Submit customer payment error:",
-      error
-    );
+      });
+    } catch (error) {
+      console.error(
+        "Submit customer payment error:",
+        error
+      );
 
-    return res.status(500).json({
-      success: false,
-      message:
-        "Unable to submit payment.",
-    });
-  }
-};
+      return res.status(500).json({
+        success: false,
+        message:
+          "Unable to submit payment.",
+      });
+    }
+  };
 
-/* ============================================================
-   GET PAYMENTS
-============================================================ */
+// -----------------------------------------
+// Get Payments
+// -----------------------------------------
 
 export const getPayments = async (
   req,
@@ -704,13 +818,15 @@ export const getPayments = async (
 
     const filter = {};
 
-    /* -----------------------------------------
-       Member filter
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Member
+    // -----------------------------------------
 
     if (memberId) {
       if (
-        !isValidObjectId(memberId)
+        !mongoose.Types.ObjectId.isValid(
+          memberId
+        )
       ) {
         return res.status(400).json({
           success: false,
@@ -719,17 +835,16 @@ export const getPayments = async (
         });
       }
 
-      filter.member =
-        memberId;
+      filter.member = memberId;
     }
 
-    /* -----------------------------------------
-       Subscription filter
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Subscription
+    // -----------------------------------------
 
     if (subscriptionId) {
       if (
-        !isValidObjectId(
+        !mongoose.Types.ObjectId.isValid(
           subscriptionId
         )
       ) {
@@ -744,27 +859,25 @@ export const getPayments = async (
         subscriptionId;
     }
 
-    /* -----------------------------------------
-       Method
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Method
+    // -----------------------------------------
 
     if (method) {
-      filter.method =
-        method;
+      filter.method = method;
     }
 
-    /* -----------------------------------------
-       Status
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Status
+    // -----------------------------------------
 
     if (status) {
-      filter.status =
-        status;
+      filter.status = status;
     }
 
-    /* -----------------------------------------
-       Query
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Query
+    // -----------------------------------------
 
     const payments =
       await Payment.find(filter)
@@ -776,7 +889,12 @@ export const getPayments = async (
               "firstName lastName email phone profileImage",
           },
         })
-        .populate("subscription")
+        .populate({
+          path: "subscription",
+          populate: {
+            path: "plan",
+          },
+        })
         .populate({
           path: "receivedBy",
           select:
@@ -788,8 +906,7 @@ export const getPayments = async (
             "firstName lastName email role",
         })
         .sort({
-          paymentDate:
-            -1,
+          paymentDate: -1,
         });
 
     return res.status(200).json({
@@ -813,20 +930,19 @@ export const getPayments = async (
   }
 };
 
-/* ============================================================
-   GET PAYMENT BY ID
-============================================================ */
+// -----------------------------------------
+// Get Payment By ID
+// -----------------------------------------
 
 export const getPaymentById = async (
   req,
   res
 ) => {
   try {
-    const { id } =
-      req.params;
+    const { id } = req.params;
 
     if (
-      !isValidObjectId(id)
+      !mongoose.Types.ObjectId.isValid(id)
     ) {
       return res.status(400).json({
         success: false,
@@ -836,26 +952,7 @@ export const getPaymentById = async (
     }
 
     const payment =
-      await Payment.findById(id)
-        .populate({
-          path: "member",
-          populate: {
-            path: "user",
-            select:
-              "firstName lastName email phone profileImage",
-          },
-        })
-        .populate("subscription")
-        .populate({
-          path: "receivedBy",
-          select:
-            "firstName lastName email role",
-        })
-        .populate({
-          path: "reviewedBy",
-          select:
-            "firstName lastName email role",
-        });
+      await populatePayment(id);
 
     if (!payment) {
       return res.status(404).json({
@@ -886,184 +983,19 @@ export const getPaymentById = async (
   }
 };
 
-/* ============================================================
-   REFUND PAYMENT
-============================================================ */
-
-export const refundPayment = async (
-  req,
-  res
-) => {
-  try {
-    const { id } =
-      req.params;
-
-    const { reason } =
-      req.body;
-
-    /* -----------------------------------------
-       Validate ID
-    ----------------------------------------- */
-
-    if (
-      !isValidObjectId(id)
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Invalid payment ID.",
-      });
-    }
-
-    /* -----------------------------------------
-       Find payment
-    ----------------------------------------- */
-
-    const payment =
-      await Payment.findById(id);
-
-    if (!payment) {
-      return res.status(404).json({
-        success: false,
-        message:
-          "Payment not found.",
-      });
-    }
-
-    /* -----------------------------------------
-       Only completed payments
-    ----------------------------------------- */
-
-    if (
-      payment.status !==
-      "completed"
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Only completed payments can be refunded.",
-      });
-    }
-
-    /* -----------------------------------------
-       Prevent duplicate refund
-    ----------------------------------------- */
-
-    if (
-      Number(payment.refundAmount || 0) >
-      0
-    ) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "This payment has already been refunded.",
-      });
-    }
-
-    /* -----------------------------------------
-       Find subscription
-    ----------------------------------------- */
-
-    const subscription =
-      await Subscription.findById(
-        payment.subscription
-      );
-
-    if (!subscription) {
-      return res.status(404).json({
-        success: false,
-        message:
-          "Associated subscription not found.",
-      });
-    }
-
-    /* -----------------------------------------
-       Mark payment refunded
-    ----------------------------------------- */
-
-    payment.status =
-      "refunded";
-
-    payment.refundAmount =
-      payment.amount;
-
-    payment.refundedAt =
-      new Date();
-
-    payment.refundReason =
-      reason?.trim() ||
-      "Refunded by gym staff.";
-
-    await payment.save();
-
-    /* -----------------------------------------
-       Recalculate subscription
-    ----------------------------------------- */
-
-    const result =
-      await updateSubscriptionPaymentStatus(
-        subscription
-      );
-
-    return res.status(200).json({
-      success: true,
-
-      message:
-        "Payment refunded successfully.",
-
-      data: {
-        payment,
-
-        subscription: {
-          id:
-            subscription._id,
-
-          paymentStatus:
-            subscription.paymentStatus,
-
-          status:
-            subscription.status,
-
-          totalPaid:
-            result.totalPaid,
-
-          remainingBalance:
-            result.remainingBalance,
-        },
-      },
-    });
-  } catch (error) {
-    console.error(
-      "Refund payment error:",
-      error
-    );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        "Unable to refund payment.",
-    });
-  }
-};
-
-/* ============================================================
-   APPROVE CUSTOMER PAYMENT
-============================================================ */
+// -----------------------------------------
+// Approve Customer Payment
+// -----------------------------------------
 
 export const approvePayment = async (
   req,
   res
 ) => {
   try {
-    const { id } =
-      req.params;
-
-    /* -----------------------------------------
-       Validate ID
-    ----------------------------------------- */
+    const { id } = req.params;
 
     if (
-      !isValidObjectId(id)
+      !mongoose.Types.ObjectId.isValid(id)
     ) {
       return res.status(400).json({
         success: false,
@@ -1071,10 +1003,6 @@ export const approvePayment = async (
           "Invalid payment ID.",
       });
     }
-
-    /* -----------------------------------------
-       Find payment
-    ----------------------------------------- */
 
     const payment =
       await Payment.findById(id);
@@ -1087,13 +1015,12 @@ export const approvePayment = async (
       });
     }
 
-    /* -----------------------------------------
-       Must be pending
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Only pending
+    // -----------------------------------------
 
     if (
-      payment.status !==
-      "pending"
+      payment.status !== "pending"
     ) {
       return res.status(400).json({
         success: false,
@@ -1102,9 +1029,9 @@ export const approvePayment = async (
       });
     }
 
-    /* -----------------------------------------
-       Find subscription
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Subscription
+    // -----------------------------------------
 
     const subscription =
       await Subscription.findById(
@@ -1119,26 +1046,42 @@ export const approvePayment = async (
       });
     }
 
-    /* -----------------------------------------
-       Calculate previous completed payments
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Cancelled subscription
+    // -----------------------------------------
+
+    if (
+      subscription.status ===
+      "cancelled"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Cannot approve a payment for a cancelled subscription.",
+      });
+    }
+
+    // -----------------------------------------
+    // Calculate previous paid
+    // -----------------------------------------
 
     const previousPaid =
       await calculateCompletedPayments(
-        subscription._id
+        subscription._id,
+        payment._id
       );
 
     const newTotalPaid =
       previousPaid +
-      Number(payment.amount || 0);
+      payment.amount;
 
-    /* -----------------------------------------
-       Prevent overpayment
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Prevent overpayment
+    // -----------------------------------------
 
     if (
       newTotalPaid >
-      Number(subscription.price || 0)
+      subscription.price
     ) {
       return res.status(400).json({
         success: false,
@@ -1147,9 +1090,9 @@ export const approvePayment = async (
       });
     }
 
-    /* -----------------------------------------
-       Approve payment
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Approve
+    // -----------------------------------------
 
     payment.status =
       "completed";
@@ -1168,13 +1111,13 @@ export const approvePayment = async (
 
     await payment.save();
 
-    /* -----------------------------------------
-       Update subscription
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Update subscription
+    // -----------------------------------------
 
     if (
       newTotalPaid >=
-      Number(subscription.price || 0)
+      subscription.price
     ) {
       subscription.paymentStatus =
         "paid";
@@ -1191,37 +1134,14 @@ export const approvePayment = async (
 
     await subscription.save();
 
-    /* -----------------------------------------
-       Populate
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Populate
+    // -----------------------------------------
 
     const populatedPayment =
-      await Payment.findById(
+      await populatePayment(
         payment._id
-      )
-        .populate({
-          path: "member",
-          populate: {
-            path: "user",
-            select:
-              "firstName lastName email phone profileImage",
-          },
-        })
-        .populate("subscription")
-        .populate({
-          path: "reviewedBy",
-          select:
-            "firstName lastName email role",
-        })
-        .populate({
-          path: "receivedBy",
-          select:
-            "firstName lastName email role",
-        });
-
-    /* -----------------------------------------
-       Response
-    ----------------------------------------- */
+      );
 
     return res.status(200).json({
       success: true,
@@ -1237,8 +1157,7 @@ export const approvePayment = async (
           subscriptionPrice:
             subscription.price,
 
-          previousPaid:
-            previousPaid,
+          previousPaid,
 
           approvedAmount:
             payment.amount,
@@ -1248,7 +1167,7 @@ export const approvePayment = async (
 
           remainingBalance:
             Math.max(
-              Number(subscription.price || 0) -
+              subscription.price -
                 newTotalPaid,
               0
             ),
@@ -1275,27 +1194,22 @@ export const approvePayment = async (
   }
 };
 
-/* ============================================================
-   REJECT CUSTOMER PAYMENT
-============================================================ */
+// -----------------------------------------
+// Reject Customer Payment
+// -----------------------------------------
 
 export const rejectPayment = async (
   req,
   res
 ) => {
   try {
-    const { id } =
-      req.params;
+    const { id } = req.params;
 
     const { reason } =
       req.body;
 
-    /* -----------------------------------------
-       Validate ID
-    ----------------------------------------- */
-
     if (
-      !isValidObjectId(id)
+      !mongoose.Types.ObjectId.isValid(id)
     ) {
       return res.status(400).json({
         success: false,
@@ -1303,10 +1217,6 @@ export const rejectPayment = async (
           "Invalid payment ID.",
       });
     }
-
-    /* -----------------------------------------
-       Find payment
-    ----------------------------------------- */
 
     const payment =
       await Payment.findById(id);
@@ -1319,13 +1229,8 @@ export const rejectPayment = async (
       });
     }
 
-    /* -----------------------------------------
-       Must be pending
-    ----------------------------------------- */
-
     if (
-      payment.status !==
-      "pending"
+      payment.status !== "pending"
     ) {
       return res.status(400).json({
         success: false,
@@ -1333,10 +1238,6 @@ export const rejectPayment = async (
           "Only pending payments can be rejected.",
       });
     }
-
-    /* -----------------------------------------
-       Validate rejection reason
-    ----------------------------------------- */
 
     if (
       !reason ||
@@ -1349,9 +1250,9 @@ export const rejectPayment = async (
       });
     }
 
-    /* -----------------------------------------
-       Reject payment
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Reject
+    // -----------------------------------------
 
     payment.status =
       "rejected";
@@ -1367,55 +1268,30 @@ export const rejectPayment = async (
 
     await payment.save();
 
-    /* -----------------------------------------
-       Keep subscription pending
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Update subscription based on
+    // remaining completed payments
+    // -----------------------------------------
 
     const subscription =
       await Subscription.findById(
         payment.subscription
       );
 
-    if (
-      subscription &&
-      subscription.paymentStatus !==
-        "paid"
-    ) {
-      subscription.paymentStatus =
-        "pending";
-
-      subscription.status =
-        "pending";
-
-      await subscription.save();
+    if (subscription) {
+      await updateSubscriptionPaymentState(
+        subscription
+      );
     }
 
-    /* -----------------------------------------
-       Populate
-    ----------------------------------------- */
+    // -----------------------------------------
+    // Populate
+    // -----------------------------------------
 
     const populatedPayment =
-      await Payment.findById(
+      await populatePayment(
         payment._id
-      )
-        .populate({
-          path: "member",
-          populate: {
-            path: "user",
-            select:
-              "firstName lastName email phone profileImage",
-          },
-        })
-        .populate("subscription")
-        .populate({
-          path: "reviewedBy",
-          select:
-            "firstName lastName email role",
-        });
-
-    /* -----------------------------------------
-       Response
-    ----------------------------------------- */
+      );
 
     return res.status(200).json({
       success: true,
@@ -1438,6 +1314,171 @@ export const rejectPayment = async (
       success: false,
       message:
         "Unable to reject payment.",
+    });
+  }
+};
+
+// -----------------------------------------
+// Refund Payment
+// -----------------------------------------
+
+export const refundPayment = async (
+  req,
+  res
+) => {
+  try {
+    const { id } = req.params;
+
+    const { reason } =
+      req.body;
+
+    if (
+      !mongoose.Types.ObjectId.isValid(id)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Invalid payment ID.",
+      });
+    }
+
+    const payment =
+      await Payment.findById(id);
+
+    if (!payment) {
+      return res.status(404).json({
+        success: false,
+        message:
+          "Payment not found.",
+      });
+    }
+
+    // -----------------------------------------
+    // Only completed payments
+    // -----------------------------------------
+
+    if (
+      payment.status !==
+      "completed"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Only completed payments can be refunded.",
+      });
+    }
+
+    // -----------------------------------------
+    // Already refunded
+    // -----------------------------------------
+
+    if (
+      payment.refundAmount > 0
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "This payment has already been refunded.",
+      });
+    }
+
+    // -----------------------------------------
+    // Subscription
+    // -----------------------------------------
+
+    const subscription =
+      await Subscription.findById(
+        payment.subscription
+      );
+
+    if (!subscription) {
+      return res.status(404).json({
+        success: false,
+        message:
+          "Associated subscription not found.",
+      });
+    }
+
+    // -----------------------------------------
+    // Refund
+    // -----------------------------------------
+
+    payment.status =
+      "refunded";
+
+    payment.refundAmount =
+      payment.amount;
+
+    payment.refundedAt =
+      new Date();
+
+    payment.refundReason =
+      typeof reason === "string" &&
+      reason.trim()
+        ? reason.trim()
+        : "Refunded by gym staff.";
+
+    await payment.save();
+
+    // -----------------------------------------
+    // Recalculate subscription
+    // -----------------------------------------
+
+    const totalPaid =
+      await updateSubscriptionPaymentState(
+        subscription
+      );
+
+    // -----------------------------------------
+    // Populate
+    // -----------------------------------------
+
+    const populatedPayment =
+      await populatePayment(
+        payment._id
+      );
+
+    return res.status(200).json({
+      success: true,
+
+      message:
+        "Payment refunded successfully.",
+
+      data: {
+        payment:
+          populatedPayment,
+
+        subscription: {
+          id:
+            subscription._id,
+
+          paymentStatus:
+            subscription.paymentStatus,
+
+          status:
+            subscription.status,
+
+          totalPaid,
+
+          remainingBalance:
+            Math.max(
+              subscription.price -
+                totalPaid,
+              0
+            ),
+        },
+      },
+    });
+  } catch (error) {
+    console.error(
+      "Refund payment error:",
+      error
+    );
+
+    return res.status(500).json({
+      success: false,
+      message:
+        "Unable to refund payment.",
     });
   }
 };

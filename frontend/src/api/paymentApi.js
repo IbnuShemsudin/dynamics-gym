@@ -36,6 +36,41 @@ export const createPayment = async (paymentData) => {
   return response.data;
 };
 
+export const submitCustomerPayment = async (
+  paymentData
+) => {
+  const response = await api.post(
+    "/payments/submit",
+    paymentData
+  );
+
+  return response.data;
+};
+
+export const approvePayment = async (
+  id
+) => {
+  const response = await api.patch(
+    `/payments/${id}/approve`
+  );
+
+  return response.data;
+};
+
+export const rejectPayment = async (
+  id,
+  reason = ""
+) => {
+  const response = await api.patch(
+    `/payments/${id}/reject`,
+    {
+      reason,
+    }
+  );
+
+  return response.data;
+};
+
 // -----------------------------------------
 // Refund Payment
 // -----------------------------------------

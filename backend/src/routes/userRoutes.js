@@ -3,25 +3,28 @@ import express from "express";
 import { protect } from "../middleware/authMiddleware.js";
 import { requireRole } from "../middleware/roleMiddleware.js";
 
+import {
+  getProfile,
+  updateProfile,
+} from "../controllers/userController.js";
+
 const router = express.Router();
 
-router.get(
-  "/profile",
-  protect,
-  (req, res) => {
-    res.json({
-      success: true,
-      message: "Authenticated user profile.",
-      data: {
-        id: req.user._id,
-        firstName: req.user.firstName,
-        lastName: req.user.lastName,
-        email: req.user.email,
-        role: req.user.role,
-      },
-    });
-  }
-);
+/*
+|--------------------------------------------------------------------------
+| MY PROFILE
+|--------------------------------------------------------------------------
+*/
+
+router.get("/profile", protect, getProfile);
+
+router.patch("/profile", protect, updateProfile);
+
+/*
+|--------------------------------------------------------------------------
+| ADMIN TEST
+|--------------------------------------------------------------------------
+*/
 
 router.get(
   "/admin-only",
@@ -35,6 +38,12 @@ router.get(
     });
   }
 );
+
+/*
+|--------------------------------------------------------------------------
+| MANAGEMENT TEST
+|--------------------------------------------------------------------------
+*/
 
 router.get(
   "/management",

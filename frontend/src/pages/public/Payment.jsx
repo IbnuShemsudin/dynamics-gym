@@ -57,7 +57,11 @@ const Payment = () => {
     useState({
       phone: "",
       transactionReference: "",
+      notes: "",
     });
+
+  const [proofImage, setProofImage] = useState("");
+  const [proofName, setProofName] = useState("");
 
   /*
   |--------------------------------------------------------------------------
@@ -243,15 +247,23 @@ const Payment = () => {
         return false;
       }
 
+      const memberId =
+        user?.memberId ||
+        localStorage.getItem("memberId");
+
+      if (!memberId || user?.role !== "member") {
+        setError(
+          "Only a registered member can purchase a membership. Please log in with a member account."
+        );
+
+        return false;
+      }
+
       if (
-        paymentMethod ===
-          "telebirr" ||
-        paymentMethod ===
-          "mobile_money"
+        paymentMethod === "telebirr" ||
+        paymentMethod === "cbe_birr"
       ) {
-        if (
-          !paymentForm.phone.trim()
-        ) {
+        if (!paymentForm.phone.trim()) {
           setError(
             "Please enter the phone number used for payment."
           );
@@ -261,20 +273,22 @@ const Payment = () => {
       }
 
       if (
-        paymentMethod ===
-        "bank"
+        paymentMethod === "other" &&
+        !paymentForm.transactionReference.trim()
       ) {
-        if (
-          !paymentForm
-            .transactionReference
-            .trim()
-        ) {
-          setError(
-            "Please enter your bank transaction reference."
-          );
+        setError(
+          "Please enter the payment reference or transaction ID for this payment method."
+        );
 
-          return false;
-        }
+        return false;
+      }
+
+      if (!proofImage.trim()) {
+        setError(
+          "Please upload a screenshot of your payment confirmation."
+        );
+
+        return false;
       }
 
       return true;
@@ -286,102 +300,145 @@ const Payment = () => {
   |--------------------------------------------------------------------------
   */
 
+  const compressImage = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const img = new Image();
+
+        img.onload = () => {
+          const maxWidth = 1400;
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          resolve(canvas.toDataURL("image/jpeg", 0.7));
+        };
+
+        img.onerror = () => reject(new Error("Unable to read image."));
+        img.src = String(reader.result || "");
+      };
+
+      reader.onerror = () => reject(new Error("Unable to process the selected image."));
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleProofChange = async (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      setProofImage("");
+      setProofName("");
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      setError("Please upload a valid image screenshot.");
+      return;
+    }
+
+    try {
+      const compressedImage = await compressImage(file);
+      setProofImage(compressedImage);
+      setProofName(file.name);
+      setError("");
+    } catch (err) {
+      console.error("Image compression error:", err);
+      setError("Unable to process the screenshot. Please choose a smaller image.");
+    }
+  };
+
   const handlePayment =
     async (e) => {
       e.preventDefault();
 
       setError("");
 
-      if (
-        !validatePayment()
-      ) {
+      if (!validatePayment()) {
         return;
       }
 
       try {
         setLoading(true);
 
-        /*
-        |--------------------------------------------------------------------------
-        | IMPORTANT
-        |--------------------------------------------------------------------------
-        | We intentionally DO NOT send memberId.
-        |
-        | Backend gets member from:
-        |
-        | req.user._id
-        |--------------------------------------------------------------------------
-        */
+        const memberId =
+          user?.memberId ||
+          localStorage.getItem("memberId");
 
-        const payload = {
-          planId,
+        if (!memberId || user?.role !== "member") {
+          throw new Error(
+            "Only a registered member can pay for a membership. Please log in with a member account."
+          );
+        }
 
-          amount:
-            Number(
-              plan.price
-            ),
+        const subscriptionResponse = await api.post(
+          "/subscriptions",
+          {
+            memberId,
+            planId,
+            notes: "Member self-service enrollment",
+          }
+        );
 
-          paymentMethod,
+        const subscriptionData =
+          subscriptionResponse?.data?.data ||
+          subscriptionResponse?.data ||
+          {};
 
-          phone:
+        const subscriptionId =
+          subscriptionData?.subscription?._id ||
+          subscriptionData?._id ||
+          subscriptionData?.data?.subscription?._id;
+
+        if (!subscriptionId) {
+          throw new Error(
+            "Unable to create the membership subscription."
+          );
+        }
+
+        const paymentPayload = {
+          memberId,
+          subscriptionId,
+          amount: Number(plan.price),
+          method: paymentMethod,
+          reference:
+            paymentForm.transactionReference.trim() ||
             paymentForm.phone.trim() ||
-            undefined,
-
-          transactionReference:
-            paymentForm
-              .transactionReference
-              .trim() ||
-            undefined,
+            "",
+          notes: paymentForm.notes.trim(),
+          proofImage,
         };
 
-        console.log(
-          "PAYMENT PAYLOAD:",
-          payload
+        const response = await api.post(
+          "/payments/submit",
+          paymentPayload
         );
 
-        const response =
-          await api.post(
-            "/payments",
-            payload
-          );
-
-        console.log(
-          "PAYMENT RESPONSE:",
-          response.data
-        );
-
-        const data =
-          response.data;
+        const data = response.data;
 
         if (!data?.success) {
           throw new Error(
             data?.message ||
-              "Payment could not be completed."
+              "Payment could not be submitted for approval."
           );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | SUCCESS
-        |--------------------------------------------------------------------------
-        */
-
-        navigate(
-          "/payment-success",
-          {
-            state: {
-              plan,
-
-              payment:
-                data?.data
-                  ?.payment ||
-                data?.payment ||
-                data?.data,
-            },
-
-            replace: true,
-          }
-        );
+        navigate("/member-dashboard", {
+          replace: true,
+          state: {
+            successMessage:
+              "Your membership payment has been submitted successfully and is waiting for admin approval.",
+          },
+        });
       } catch (err) {
         console.error(
           "Payment error:",
@@ -389,14 +446,11 @@ const Payment = () => {
         );
 
         const message =
-          err?.response?.data
-            ?.message ||
+          err?.response?.data?.message ||
           err?.message ||
           "Unable to process your payment.";
 
-        setError(
-          message
-        );
+        setError(message);
       } finally {
         setLoading(false);
       }
@@ -418,19 +472,19 @@ const Payment = () => {
     },
 
     {
-      id: "bank",
-      title: "Bank Transfer",
+      id: "cbe_birr",
+      title: "CBE Birr",
       description:
-        "Pay through a supported Ethiopian bank.",
+        "Send payment via the CBE Birr mobile wallet.",
       icon: Building2,
     },
 
     {
-      id: "card",
-      title: "Debit / Credit Card",
+      id: "other",
+      title: "Other",
       description:
-        "Pay using your Visa or Mastercard.",
-      icon: CreditCard,
+        "Use another supported payment method and upload proof.",
+      icon: WalletCards,
     },
   ];
 
@@ -761,12 +815,11 @@ const Payment = () => {
 
                 </div>
 
-                {paymentMethod ===
-                  "telebirr" && (
+                {(paymentMethod === "telebirr" || paymentMethod === "cbe_birr") && (
                   <div className="mt-7">
 
                     <label className="mb-2 block text-xs font-medium uppercase tracking-[0.15em] text-white/45">
-                      Telebirr Phone Number
+                      {paymentMethod === "telebirr" ? "Telebirr" : "CBE Birr"} Phone Number
                     </label>
 
                     <div className="relative">
@@ -792,22 +845,20 @@ const Payment = () => {
                     </div>
 
                     <p className="mt-2 text-xs leading-5 text-white/25">
-                      Use the phone number registered
-                      with your Telebirr account.
+                      Use the phone number registered with your {paymentMethod === "telebirr" ? "Telebirr" : "CBE Birr"} wallet.
                     </p>
 
                   </div>
                 )}
 
-                {paymentMethod ===
-                  "bank" && (
+                {paymentMethod === "other" && (
                   <div className="mt-7">
 
                     <div className="border border-[#E7AE4F]/15 bg-[#E7AE4F]/[0.03] p-5">
 
                       <div className="flex gap-3">
 
-                        <Building2
+                        <WalletCards
                           size={18}
                           className="mt-0.5 text-[#E7AE4F]"
                         />
@@ -815,14 +866,11 @@ const Payment = () => {
                         <div>
 
                           <h3 className="text-sm font-semibold">
-                            Bank Transfer
+                            Other Payment Method
                           </h3>
 
                           <p className="mt-2 text-xs leading-6 text-white/35">
-                            Transfer the membership amount
-                            to the Dynamics Gym bank account,
-                            then enter your transaction
-                            reference below.
+                            Enter the payment reference you used and upload a screenshot of the confirmation.
                           </p>
 
                         </div>
@@ -834,7 +882,7 @@ const Payment = () => {
                     <div className="mt-5">
 
                       <label className="mb-2 block text-xs font-medium uppercase tracking-[0.15em] text-white/45">
-                        Transaction Reference
+                        Payment Reference / Transaction ID
                       </label>
 
                       <input
@@ -846,7 +894,7 @@ const Payment = () => {
                         onChange={
                           handleChange
                         }
-                        placeholder="Enter transaction reference"
+                        placeholder="Enter payment reference"
                         className="w-full border border-white/[0.09] bg-white/[0.025] px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/20 focus:border-[#E7AE4F]/50"
                       />
 
@@ -855,63 +903,39 @@ const Payment = () => {
                   </div>
                 )}
 
-                {paymentMethod ===
-                  "card" && (
-                  <div className="mt-7">
+                <div className="mt-7">
+                  <label className="mb-2 block text-xs font-medium uppercase tracking-[0.15em] text-white/45">
+                    Payment Screenshot
+                  </label>
 
-                    <div className="border border-[#E7AE4F]/15 bg-[#E7AE4F]/[0.03] p-5">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleProofChange}
+                    className="w-full rounded-lg border border-dashed border-white/[0.12] bg-white/[0.02] p-3 text-sm text-white/60 file:mr-4 file:rounded-md file:border-0 file:bg-[#E7AE4F] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-black"
+                  />
 
-                      <div className="flex gap-3">
+                  {proofName && (
+                    <p className="mt-2 text-xs text-[#E7AE4F]">
+                      Selected file: {proofName}
+                    </p>
+                  )}
+                </div>
 
-                        <CreditCard
-                          size={18}
-                          className="mt-0.5 text-[#E7AE4F]"
-                        />
+                <div className="mt-7">
+                  <label className="mb-2 block text-xs font-medium uppercase tracking-[0.15em] text-white/45">
+                    Notes (optional)
+                  </label>
 
-                        <div>
-
-                          <h3 className="text-sm font-semibold">
-                            Card Payment
-                          </h3>
-
-                          <p className="mt-2 text-xs leading-6 text-white/35">
-                            Card payments will be processed
-                            through the configured payment
-                            gateway.
-                          </p>
-
-                        </div>
-
-                      </div>
-
-                    </div>
-
-                    <div className="mt-5 grid grid-cols-2 gap-4">
-
-                      <PaymentPlaceholder
-                        label="Card Number"
-                        placeholder="•••• •••• •••• ••••"
-                      />
-
-                      <PaymentPlaceholder
-                        label="Cardholder Name"
-                        placeholder="Full name"
-                      />
-
-                      <PaymentPlaceholder
-                        label="Expiry"
-                        placeholder="MM / YY"
-                      />
-
-                      <PaymentPlaceholder
-                        label="CVV"
-                        placeholder="•••"
-                      />
-
-                    </div>
-
-                  </div>
-                )}
+                  <textarea
+                    name="notes"
+                    rows={3}
+                    value={paymentForm.notes}
+                    onChange={handleChange}
+                    placeholder="Add any payment notes for the admin review"
+                    className="w-full resize-none border border-white/[0.09] bg-white/[0.025] px-4 py-3.5 text-sm text-white outline-none transition placeholder:text-white/20 focus:border-[#E7AE4F]/50"
+                  />
+                </div>
 
                 <div className="mt-8 flex items-start gap-3 border-t border-white/[0.07] pt-6">
 
