@@ -6,13 +6,60 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { Link } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
 import PublicNavbar from "../../components/public/PublicNavbar";
 
 const Home = () => {
+  const navigate = useNavigate();
+
+  // ============================================================
+  // SMOOTH SCROLL TO SECTION
+  // ============================================================
+
+  const scrollToSection = (id) => {
+    const element = document.getElementById(id);
+
+    if (!element) {
+      console.warn(`Section #${id} was not found.`);
+      return;
+    }
+
+    const navbarOffset = 90;
+
+    const elementPosition =
+      element.getBoundingClientRect().top +
+      window.pageYOffset -
+      navbarOffset;
+
+    window.scrollTo({
+      top: elementPosition,
+      behavior: "smooth",
+    });
+  };
+
+  // ============================================================
+  // NAVIGATION FROM ANY PAGE
+  // ============================================================
+
+  const navigateToSection = (id) => {
+    if (window.location.pathname !== "/") {
+      navigate("/");
+      
+      // Wait for homepage to render
+      setTimeout(() => {
+        scrollToSection(id);
+      }, 100);
+    } else {
+      scrollToSection(id);
+    }
+  };
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#080808] text-[#F5F1E8] selection:bg-[#E7AE4F] selection:text-black">
+
+      {/* =====================================================
+          NAVBAR
+      ===================================================== */}
 
       <PublicNavbar />
 
@@ -20,25 +67,31 @@ const Home = () => {
           HERO
       ===================================================== */}
 
-      <section className="relative flex min-h-screen items-center justify-center overflow-hidden">
+      <section
+        id="home"
+        className="relative flex min-h-screen items-center justify-center overflow-hidden"
+      >
 
-        {/* BACKGROUND IMAGE WITH ZOOM EFFECT */}
+        {/* BACKGROUND */}
         <div
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 scale-105"
+          className="absolute inset-0 bg-cover bg-center scale-105 transition-transform duration-1000"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2200&q=90')",
           }}
         />
 
-        {/* DARK OVERLAYS & RADIAL SPOTLIGHT */}
+        {/* OVERLAYS */}
         <div className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-[#080808]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(231,174,79,0.08)_0%,transparent_65%)] pointer-events-none" />
 
-        {/* BACKGROUND GEOMETRIC GRID ACCENT */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-[#080808]" />
+
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-transparent to-black/80" />
+
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(231,174,79,0.08)_0%,transparent_65%)]" />
+
+        {/* GRID */}
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
 
         {/* HERO CONTENT */}
         <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 pt-28 sm:px-10 lg:px-16">
@@ -54,25 +107,25 @@ const Home = () => {
                 Premium Fitness Experience
               </span>
 
-              <span className="h-px w-12 bg-gradient-to-l from-transparent via-[#E7AE4F] to-[#E7AE4F]" />
+              <span className="h-px w-12 bg-gradient-to-l from-transparent via-[#E7AE4F] to-[#E7AEAE4F]" />
 
             </div>
 
-            {/* MAIN HEADING */}
+            {/* HEADING */}
             <h1 className="font-serif text-5xl leading-[0.92] tracking-[-0.03em] sm:text-6xl md:text-7xl lg:text-[96px]">
 
               <span className="block text-[#F5F1E8] drop-shadow-md">
                 Elevate Your
               </span>
 
-              <span className="block italic text-transparent bg-clip-text bg-gradient-to-r from-[#F2BD62] via-[#E7AE4F] to-[#C48827] drop-shadow-[0_4px_25px_rgba(231,174,79,0.2)]">
+              <span className="block bg-gradient-to-r from-[#F2BD62] via-[#E7AE4F] to-[#C48827] bg-clip-text italic text-transparent drop-shadow-[0_4px_25px_rgba(231,174,79,0.2)]">
                 Performance
               </span>
 
             </h1>
 
             {/* DESCRIPTION */}
-            <p className="mx-auto mt-8 max-w-2xl text-base leading-8 text-white/60 sm:text-lg font-light tracking-wide">
+            <p className="mx-auto mt-8 max-w-2xl text-base font-light leading-8 tracking-wide text-white/60 sm:text-lg">
               Where world-class training meets exceptional
               atmosphere. A premium fitness experience
               designed for people who refuse to settle for
@@ -84,10 +137,11 @@ const Home = () => {
 
               <Link
                 to="/register"
-                className="group relative inline-flex min-w-[200px] items-center justify-center gap-3 overflow-hidden bg-[#E7AE4F] px-8 py-4 text-sm font-bold tracking-wider uppercase text-black transition-all duration-300 hover:bg-[#F2BD62] hover:shadow-[0_0_30px_rgba(231,174,79,0.4)] hover:scale-[1.02] active:scale-[0.98]"
+                className="group relative inline-flex min-w-[200px] items-center justify-center gap-3 overflow-hidden bg-[#E7AE4F] px-8 py-4 text-sm font-bold uppercase tracking-wider text-black transition-all duration-300 hover:scale-[1.02] hover:bg-[#F2BD62] hover:shadow-[0_0_30px_rgba(231,174,79,0.4)] active:scale-[0.98]"
               >
                 <span className="relative z-10 flex items-center gap-3">
                   Explore Memberships
+
                   <ArrowRight
                     size={17}
                     className="transition-transform duration-300 group-hover:translate-x-1.5"
@@ -97,20 +151,14 @@ const Home = () => {
 
               <button
                 type="button"
-                onClick={() =>
-                  document
-                    .getElementById("about")
-                    ?.scrollIntoView({
-                      behavior: "smooth",
-                    })
-                }
-                className="group inline-flex min-w-[180px] items-center justify-center gap-3 border border-white/10 bg-white/[0.03] px-8 py-4 text-sm font-medium tracking-wider uppercase text-white/80 backdrop-blur-md transition-all duration-300 hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
+                onClick={() => scrollToSection("about")}
+                className="group inline-flex min-w-[180px] items-center justify-center gap-3 border border-white/10 bg-white/[0.03] px-8 py-4 text-sm font-medium uppercase tracking-wider text-white/80 backdrop-blur-md transition-all duration-300 hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
               >
                 Discover More
 
                 <ArrowDown
                   size={16}
-                  className="transition-transform duration-300 group-hover:translate-y-1 text-[#E7AE4F]"
+                  className="text-[#E7AE4F] transition-transform duration-300 group-hover:translate-y-1"
                 />
               </button>
 
@@ -121,15 +169,19 @@ const Home = () => {
         </div>
 
         {/* SCROLL INDICATOR */}
-        <div className="absolute bottom-10 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 pointer-events-none">
-
-          <span className="text-[9px] uppercase tracking-[0.5em] text-white/40 font-medium">
+        <button
+          type="button"
+          onClick={() => scrollToSection("about")}
+          className="absolute bottom-10 left-1/2 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-3"
+          aria-label="Scroll to about section"
+        >
+          <span className="text-[9px] font-medium uppercase tracking-[0.5em] text-white/40">
             Scroll
           </span>
 
-          <div className="h-10 w-px bg-gradient-to-b from-[#E7AE4F] via-[#E7AE4F]/50 to-transparent animate-pulse" />
-
-        </div>
+          <div className="h-10 w-px animate-pulse bg-gradient-to-b from-[#E7AE4F] via-[#E7AE4F]/50 to-transparent" />
+          
+        </button>
 
       </section>
 
@@ -139,7 +191,7 @@ const Home = () => {
 
       <section
         id="about"
-        className="relative px-6 py-28 sm:px-10 sm:py-36 lg:px-16"
+        className="relative scroll-mt-24 px-6 py-28 sm:px-10 sm:py-36 lg:px-16"
       >
 
         <div className="mx-auto max-w-[1300px]">
@@ -147,7 +199,7 @@ const Home = () => {
           <div className="grid items-center gap-16 lg:grid-cols-2 lg:gap-24">
 
             {/* IMAGE */}
-            <div className="relative group">
+            <div className="group relative">
 
               <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-white/10 bg-white/[0.02]">
 
@@ -161,7 +213,6 @@ const Home = () => {
 
               </div>
 
-              {/* GOLD FRAME ACCENTS */}
               <div className="pointer-events-none absolute -bottom-4 -right-4 h-32 w-32 border-b-2 border-r-2 border-[#E7AE4F] transition-all duration-500 group-hover:-bottom-6 group-hover:-right-6" />
 
               <div className="pointer-events-none absolute -left-4 -top-4 h-32 w-32 border-l-2 border-t-2 border-[#E7AE4F] transition-all duration-500 group-hover:-left-6 group-hover:-top-6" />
@@ -181,24 +232,24 @@ const Home = () => {
 
               </div>
 
-              <h2 className="font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl tracking-tight">
+              <h2 className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl lg:text-6xl">
 
                 Training
                 <br />
 
-                <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#F2BD62] to-[#E7AE4F]">
+                <span className="bg-gradient-to-r from-[#F2BD62] to-[#E7AE4F] bg-clip-text italic text-transparent">
                   without compromise.
                 </span>
 
               </h2>
 
-              <p className="mt-8 text-base leading-8 text-white/60 font-light">
+              <p className="mt-8 text-base font-light leading-8 text-white/60">
                 Dynamics Gym is built around one simple
                 idea: your environment should push you
                 toward becoming better.
               </p>
 
-              <p className="mt-4 text-base leading-8 text-white/60 font-light">
+              <p className="mt-4 text-base font-light leading-8 text-white/60">
                 From serious strength training to
                 personalised coaching, every detail has
                 been designed to help you train harder,
@@ -208,15 +259,20 @@ const Home = () => {
 
               <div className="mt-10">
 
-                <Link
-                  to="/register"
-                  className="group inline-flex items-center gap-3 text-sm font-semibold tracking-wider uppercase text-[#E7AE4F] transition-all duration-300 hover:text-[#F2BD62]"
+                <button
+                  type="button"
+                  onClick={() => navigateToSection("programs")}
+                  className="group inline-flex items-center gap-3 text-sm font-semibold uppercase tracking-wider text-[#E7AE4F] transition-all duration-300 hover:text-[#F2BD62]"
                 >
                   <span className="border-b border-[#E7AE4F]/30 pb-1 transition-all duration-300 group-hover:border-[#E7AE4F]">
                     Discover Dynamics
                   </span>
-                  <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1.5" />
-                </Link>
+
+                  <ArrowRight
+                    size={16}
+                    className="transition-transform duration-300 group-hover:translate-x-1.5"
+                  />
+                </button>
 
               </div>
 
@@ -236,32 +292,24 @@ const Home = () => {
 
         <div className="mx-auto grid max-w-[1300px] grid-cols-2 lg:grid-cols-4">
 
-          <Stat
-            number="01"
-            value="Premium"
-            label="Training Environment"
-          />
+          <Stat number="01" value="Premium" label="Training Environment" />
 
-          <Stat
-            number="02"
-            value="Expert"
-            label="Personal Coaching"
-          />
+          <Stat number="02" value="Expert" label="Personal Coaching" />
 
-          <Stat
-            number="03"
-            value="24/7"
-            label="Member Access"
-          />
+          <Stat number="03" value="24/7" label="Member Access" />
 
-          <Stat
-            number="04"
-            value="Elite"
-            label="Fitness Experience"
-          />
+          <Stat number="04" value="Elite" label="Fitness Experience" />
 
         </div>
 
+          {/* {STATS_DATA.map((item, index) => (
+          <Stat 
+            key={index} 
+            number={`0${index + 1}`} 
+            value={item.value} 
+            label={item.label} 
+          />
+          ))} */}
       </section>
 
       {/* =====================================================
@@ -270,7 +318,7 @@ const Home = () => {
 
       <section
         id="programs"
-        className="px-6 py-28 sm:px-10 sm:py-36 lg:px-16"
+        className="scroll-mt-24 px-6 py-28 sm:px-10 sm:py-36 lg:px-16"
       >
 
         <div className="mx-auto max-w-[1300px]">
@@ -289,16 +337,16 @@ const Home = () => {
 
               </div>
 
-              <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl tracking-tight">
-                Train with
+              <h2 className="font-serif text-4xl tracking-tight sm:text-5xl lg:text-6xl">
+                Train with{" "}
                 <span className="italic text-[#E7AE4F]">
-                  {" "}purpose.
+                  purpose.
                 </span>
               </h2>
 
             </div>
 
-            <p className="max-w-md text-base leading-7 text-white/50 font-light">
+            <p className="max-w-md text-base font-light leading-7 text-white/50">
               Whether you're building strength,
               improving conditioning or transforming
               your body, we have a program designed
@@ -342,7 +390,7 @@ const Home = () => {
 
       <section
         id="membership"
-        className="relative overflow-hidden px-6 py-28 sm:px-10 sm:py-36 lg:px-16"
+        className="relative scroll-mt-24 overflow-hidden px-6 py-28 sm:px-10 sm:py-36 lg:px-16"
       >
 
         <div
@@ -354,13 +402,14 @@ const Home = () => {
         />
 
         <div className="absolute inset-0 bg-[#080808]/90" />
+
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(231,174,79,0.06)_0%,transparent_70%)]" />
 
         <div className="relative mx-auto max-w-[1150px]">
 
           <div className="text-center">
 
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#E7AE4F]/10 border border-[#E7AE4F]/20 mb-6 text-[#E7AE4F] shadow-[0_0_20px_rgba(231,174,79,0.15)]">
+            <div className="mb-6 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#E7AE4F]/20 bg-[#E7AE4F]/10 text-[#E7AE4F] shadow-[0_0_20px_rgba(231,174,79,0.15)]">
               <Sparkles size={22} />
             </div>
 
@@ -368,25 +417,25 @@ const Home = () => {
               Membership
             </div>
 
-            <h2 className="mt-4 font-serif text-4xl sm:text-5xl lg:text-7xl tracking-tight">
+            <h2 className="mt-4 font-serif text-4xl tracking-tight sm:text-5xl lg:text-7xl">
 
               Your next level
               <br />
 
-              <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#F2BD62] via-[#E7AE4F] to-[#C48827]">
+              <span className="bg-gradient-to-r from-[#F2BD62] via-[#E7AE4F] to-[#C48827] bg-clip-text italic text-transparent">
                 starts here.
               </span>
 
             </h2>
 
-            <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-white/50 font-light">
+            <p className="mx-auto mt-6 max-w-xl text-base font-light leading-8 text-white/50">
               Choose the membership that fits your goals
               and become part of the Dynamics community.
             </p>
 
           </div>
 
-          <div className="mt-16 grid gap-6 md:grid-cols-3 items-stretch">
+          <div className="mt-16 grid items-stretch gap-6 md:grid-cols-3">
 
             <MembershipCard
               title="Essential"
@@ -434,37 +483,43 @@ const Home = () => {
           CTA
       ===================================================== */}
 
-      <section className="relative px-6 py-28 overflow-hidden">
+      <section className="relative overflow-hidden px-6 py-28">
 
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(231,174,79,0.05)_0%,transparent_60%)] pointer-events-none" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(231,174,79,0.05)_0%,transparent_60%)]" />
 
         <div className="relative mx-auto max-w-[1100px] text-center">
 
           <div className="mx-auto mb-8 h-px w-16 bg-gradient-to-r from-transparent via-[#E7AE4F] to-transparent" />
 
-          <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl tracking-tight">
+          <h2 className="font-serif text-4xl tracking-tight sm:text-5xl lg:text-6xl">
 
             Ready to become
             <br />
 
-            <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#F2BD62] to-[#E7AE4F]">
+            <span className="bg-gradient-to-r from-[#F2BD62] to-[#E7AE4F] bg-clip-text italic text-transparent">
               your strongest self?
             </span>
 
           </h2>
 
-          <p className="mx-auto mt-6 max-w-xl text-base leading-7 text-white/50 font-light">
+          <p className="mx-auto mt-6 max-w-xl text-base font-light leading-7 text-white/50">
             Your journey starts with one decision.
             Make it count.
           </p>
 
           <Link
             to="/register"
-            className="group relative mt-10 inline-flex items-center gap-3 overflow-hidden bg-[#E7AE4F] px-9 py-4 text-sm font-bold tracking-wider uppercase text-black transition-all duration-300 hover:bg-[#F2BD62] hover:shadow-[0_0_30px_rgba(231,174,79,0.35)] hover:scale-[1.02] active:scale-[0.98]"
+            className="group relative mt-10 inline-flex items-center gap-3 overflow-hidden bg-[#E7AE4F] px-9 py-4 text-sm font-bold uppercase tracking-wider text-black transition-all duration-300 hover:scale-[1.02] hover:bg-[#F2BD62] hover:shadow-[0_0_30px_rgba(231,174,79,0.35)] active:scale-[0.98]"
           >
             <span className="relative z-10 flex items-center gap-3">
+
               Become a Member
-              <ArrowRight size={17} className="transition-transform duration-300 group-hover:translate-x-1.5" />
+
+              <ArrowRight
+                size={17}
+                className="transition-transform duration-300 group-hover:translate-x-1.5"
+              />
+
             </span>
           </Link>
 
@@ -478,7 +533,7 @@ const Home = () => {
 
       <footer
         id="contact"
-        className="border-t border-white/10 bg-[#050505] px-6 sm:px-10 lg:px-16"
+        className="scroll-mt-24 border-t border-white/10 bg-[#050505] px-6 sm:px-10 lg:px-16"
       >
 
         <div className="mx-auto max-w-[1300px] py-20">
@@ -486,12 +541,11 @@ const Home = () => {
           <div className="grid gap-12 md:grid-cols-4">
 
             {/* BRAND */}
-
             <div className="md:col-span-2">
 
               <div className="flex items-center gap-3">
 
-                <div className="flex h-11 w-11 items-center justify-center rounded-sm bg-[#E7AE4F]/10 border border-[#E7AE4F]/20 text-[#E7AE4F]">
+                <div className="flex h-11 w-11 items-center justify-center rounded-sm border border-[#E7AE4F]/20 bg-[#E7AE4F]/10 text-[#E7AE4F]">
                   <Dumbbell size={24} />
                 </div>
 
@@ -509,17 +563,14 @@ const Home = () => {
 
               </div>
 
-              <p className="mt-6 max-w-md text-sm leading-7 text-white/40 font-light">
+              <p className="mt-6 max-w-md text-sm font-light leading-7 text-white/40">
                 A premium fitness environment built
                 for people who take their performance
                 seriously.
               </p>
 
-              {/* SOCIAL ICONS */}
-
+              {/* SOCIAL */}
               <div className="mt-8 flex items-center gap-4">
-
-                {/* INSTAGRAM */}
 
                 <a
                   href="#"
@@ -558,8 +609,6 @@ const Home = () => {
                   </svg>
                 </a>
 
-                {/* FACEBOOK */}
-
                 <a
                   href="#"
                   aria-label="Facebook"
@@ -580,7 +629,6 @@ const Home = () => {
             </div>
 
             {/* NAVIGATION */}
-
             <div>
 
               <h3 className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E7AE4F]">
@@ -591,44 +639,42 @@ const Home = () => {
 
                 <button
                   type="button"
-                  onClick={() =>
-                    document
-                      .getElementById("about")
-                      ?.scrollIntoView({
-                        behavior: "smooth",
-                      })
-                  }
-                  className="text-left text-sm text-white/50 transition-colors duration-200 hover:text-white"
+                  onClick={() => navigateToSection("home")}
+                  className="text-left text-sm text-white/50 transition-colors hover:text-white"
+                >
+                  Home
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigateToSection("about")}
+                  className="text-left text-sm text-white/50 transition-colors hover:text-white"
                 >
                   About
                 </button>
 
                 <button
                   type="button"
-                  onClick={() =>
-                    document
-                      .getElementById("programs")
-                      ?.scrollIntoView({
-                        behavior: "smooth",
-                      })
-                  }
-                  className="text-left text-sm text-white/50 transition-colors duration-200 hover:text-white"
+                  onClick={() => navigateToSection("programs")}
+                  className="text-left text-sm text-white/50 transition-colors hover:text-white"
                 >
                   Programs
                 </button>
 
                 <button
                   type="button"
-                  onClick={() =>
-                    document
-                      .getElementById("membership")
-                      ?.scrollIntoView({
-                        behavior: "smooth",
-                      })
-                  }
-                  className="text-left text-sm text-white/50 transition-colors duration-200 hover:text-white"
+                  onClick={() => navigateToSection("membership")}
+                  className="text-left text-sm text-white/50 transition-colors hover:text-white"
                 >
                   Membership
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigateToSection("contact")}
+                  className="text-left text-sm text-white/50 transition-colors hover:text-white"
+                >
+                  Contact
                 </button>
 
                 <Link
@@ -643,24 +689,23 @@ const Home = () => {
             </div>
 
             {/* CONTACT */}
-
             <div>
 
               <h3 className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E7AE4F]">
                 Contact
               </h3>
 
-              <div className="mt-6 flex flex-col gap-3.5 text-sm text-white/50 font-light">
+              <div className="mt-6 flex flex-col gap-3.5 text-sm font-light text-white/50">
 
                 <span>
                   Addis Ababa, Ethiopia
                 </span>
 
-                <span className="hover:text-white/80 transition-colors">
+                <span className="transition-colors hover:text-white/80">
                   +251 900 000 000
                 </span>
 
-                <span className="hover:text-white/80 transition-colors">
+                <span className="transition-colors hover:text-white/80">
                   hello@dynamicsgym.com
                 </span>
 
@@ -670,14 +715,14 @@ const Home = () => {
 
           </div>
 
-          <div className="mt-16 flex flex-col justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/30 font-light sm:flex-row">
+          <div className="mt-16 flex flex-col justify-between gap-4 border-t border-white/10 pt-8 text-xs font-light text-white/30 sm:flex-row">
 
             <span>
               © {new Date().getFullYear()} Dynamics Gym.
               All rights reserved.
             </span>
 
-            <span className="tracking-widest uppercase text-[10px] text-[#E7AE4F]/70 font-semibold">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#E7AE4F]/70">
               Train. Perform. Evolve.
             </span>
 
@@ -691,35 +736,29 @@ const Home = () => {
   );
 };
 
-
 /* ============================================================
    STAT
 ============================================================ */
 
-const Stat = ({
-  number,
-  value,
-  label,
-}) => {
+const Stat = ({ number, value, label }) => {
   return (
-    <div className="group border-r border-white/10 px-8 py-12 last:border-r-0 transition-colors duration-300 hover:bg-white/[0.02]">
+    <div className="group border-r border-white/10 px-8 py-12 transition-colors duration-300 last:border-r-0 hover:bg-white/[0.02]">
 
       <div className="mb-4 text-[10px] font-bold tracking-[0.3em] text-[#E7AE4F]">
         {number}
       </div>
 
-      <div className="font-serif text-3xl sm:text-4xl tracking-tight text-white transition-transform duration-300 group-hover:translate-x-1">
+      <div className="font-serif text-3xl tracking-tight text-white transition-transform duration-300 group-hover:translate-x-1 sm:text-4xl">
         {value}
       </div>
 
-      <div className="mt-2 text-xs text-white/40 font-light tracking-wide">
+      <div className="mt-2 text-xs font-light tracking-wide text-white/40">
         {label}
       </div>
 
     </div>
   );
 };
-
 
 /* ============================================================
    PROGRAM CARD
@@ -742,25 +781,32 @@ const ProgramCard = ({
 
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10 transition-opacity duration-500 group-hover:opacity-90" />
 
-      <div className="absolute left-6 top-6 rounded-full border border-[#E7AE4F]/30 bg-black/50 backdrop-blur-md px-3 py-1 text-[10px] font-bold tracking-[0.2em] text-[#E7AE4F]">
+      <div className="absolute left-6 top-6 rounded-full border border-[#E7AE4F]/30 bg-black/50 px-3 py-1 text-[10px] font-bold tracking-[0.2em] text-[#E7AE4F] backdrop-blur-md">
         {number}
+        {/* {number.split('').join('\xa0')} */}
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 p-8 transition-transform duration-500 group-hover:translate-y-[-4px]">
+      <div className="absolute bottom-0 left-0 right-0 p-8 transition-transform duration-500 group-hover:-translate-y-1">
 
         <h3 className="font-serif text-3xl text-white">
           {title}
         </h3>
 
-        <p className="mt-3 max-w-sm text-sm leading-6 text-white/60 font-light">
+        <p className="mt-3 max-w-sm text-sm font-light leading-6 text-white/60">
           {description}
         </p>
 
-        <div className="mt-6 flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-[#E7AE4F]">
+        <div className="mt-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#E7AE4F]">
+
           <span className="border-b border-[#E7AE4F]/30 pb-0.5 transition-all duration-300 group-hover:border-[#E7AE4F]">
             Explore Program
           </span>
-          <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1.5" />
+
+          <ArrowRight
+            size={14}
+            className="transition-transform duration-300 group-hover:translate-x-1.5"
+          />
+
         </div>
 
       </div>
@@ -768,7 +814,6 @@ const ProgramCard = ({
     </div>
   );
 };
-
 
 /* ============================================================
    MEMBERSHIP CARD
@@ -791,7 +836,7 @@ const MembershipCard = ({
     >
 
       {featured && (
-        <div className="absolute right-0 top-0 bg-[#E7AE4F] px-4 py-1.5 text-[9px] font-extrabold tracking-[0.25em] text-black uppercase shadow-md">
+        <div className="absolute right-0 top-0 bg-[#E7AE4F] px-4 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.25em] text-black shadow-md">
           Most Popular
         </div>
       )}
@@ -808,13 +853,13 @@ const MembershipCard = ({
             {price}
           </span>
 
-          <span className="ml-2 text-xs font-light text-white/40 uppercase tracking-wider">
+          <span className="ml-2 text-xs font-light uppercase tracking-wider text-white/40">
             ETB / month
           </span>
 
         </div>
 
-        <p className="mt-5 min-h-[64px] text-sm leading-6 text-white/50 font-light">
+        <p className="mt-5 min-h-[64px] text-sm font-light leading-6 text-white/50">
           {description}
         </p>
 
@@ -825,8 +870,9 @@ const MembershipCard = ({
           {features.map((feature) => (
             <div
               key={feature}
-              className="flex items-center gap-3 text-sm text-white/70 font-light"
+              className="flex items-center gap-3 text-sm font-light text-white/70"
             >
+
               <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E7AE4F]/10 text-[#E7AE4F]">
                 <Check size={13} />
               </div>
@@ -834,6 +880,7 @@ const MembershipCard = ({
               {feature}
 
             </div>
+            
           ))}
 
         </div>
@@ -845,11 +892,15 @@ const MembershipCard = ({
         className={`group mt-10 flex w-full items-center justify-center gap-2 py-4 text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
           featured
             ? "bg-[#E7AE4F] text-black hover:bg-[#F2BD62] hover:shadow-[0_0_20px_rgba(231,174,79,0.3)]"
-            : "border border-white/20 text-white hover:border-[#E7AE4F] hover:text-[#E7AE4F] hover:bg-[#E7AE4F]/5"
+            : "border border-white/20 text-white hover:border-[#E7AE4F] hover:bg-[#E7AE4F]/5 hover:text-[#E7AE4F]"
         }`}
       >
         Choose Plan
-        <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
+
+        <ArrowRight
+          size={15}
+          className="transition-transform duration-300 group-hover:translate-x-1"
+        />
       </Link>
 
     </div>

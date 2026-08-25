@@ -18,23 +18,39 @@ import {
   HeartPulse,
 } from "lucide-react";
 
-import { Link, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+} from "react-router-dom";
 
 import PublicNavbar from "../../components/public/PublicNavbar";
 import api from "../../api/client";
+import { useAuth } from "../../context/AuthContext";
 
 const Register = () => {
   const navigate = useNavigate();
 
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const {
+    setAuthSession,
+  } = useAuth();
 
-  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] =
+    useState(false);
 
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
 
-  const [step, setStep] = useState(1);
+  const [loading, setLoading] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const [success, setSuccess] =
+    useState("");
+
+  const [step, setStep] =
+    useState(1);
 
   const [form, setForm] = useState({
     firstName: "",
@@ -55,72 +71,110 @@ const Register = () => {
     agreeTerms: false,
   });
 
-  // ============================================================
-  // FORM CHANGE
-  // ============================================================
+  /*
+  |--------------------------------------------------------------------------
+  | FORM CHANGE
+  |--------------------------------------------------------------------------
+  */
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+    const {
+      name,
+      value,
+      type,
+      checked,
+    } = e.target;
 
     setForm((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]:
+        type === "checkbox"
+          ? checked
+          : value,
     }));
 
     setError("");
     setSuccess("");
   };
 
-  // ============================================================
-  // STEP 1 VALIDATION
-  // ============================================================
+  /*
+  |--------------------------------------------------------------------------
+  | STEP 1 VALIDATION
+  |--------------------------------------------------------------------------
+  */
 
   const validateStepOne = () => {
-    const firstName = form.firstName.trim();
-    const lastName = form.lastName.trim();
-    const email = form.email.trim();
-    const phone = form.phone.trim();
+    const firstName =
+      form.firstName.trim();
+
+    const lastName =
+      form.lastName.trim();
+
+    const email =
+      form.email.trim();
+
+    const phone =
+      form.phone.trim();
 
     if (!firstName) {
-      setError("Please enter your first name.");
+      setError(
+        "Please enter your first name."
+      );
       return false;
     }
 
     if (!lastName) {
-      setError("Please enter your last name.");
+      setError(
+        "Please enter your last name."
+      );
       return false;
     }
 
     if (!email) {
-      setError("Please enter your email address.");
+      setError(
+        "Please enter your email address."
+      );
       return false;
     }
 
-    /*
-     * Correct email validation.
-     */
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
-      setError("Please enter a valid email address.");
+      setError(
+        "Please enter a valid email address."
+      );
       return false;
     }
 
     if (!phone) {
-      setError("Please enter your phone number.");
+      setError(
+        "Please enter your phone number."
+      );
+      return false;
+    }
+
+    if (phone.length < 7) {
+      setError(
+        "Please enter a valid phone number."
+      );
       return false;
     }
 
     return true;
   };
 
-  // ============================================================
-  // STEP 2 VALIDATION
-  // ============================================================
+  /*
+  |--------------------------------------------------------------------------
+  | STEP 2 VALIDATION
+  |--------------------------------------------------------------------------
+  */
 
   const validateStepTwo = () => {
     if (!form.password) {
-      setError("Please create a password.");
+      setError(
+        "Please create a password."
+      );
       return false;
     }
 
@@ -131,8 +185,13 @@ const Register = () => {
       return false;
     }
 
-    if (form.password !== form.confirmPassword) {
-      setError("Passwords do not match.");
+    if (
+      form.password !==
+      form.confirmPassword
+    ) {
+      setError(
+        "Passwords do not match."
+      );
       return false;
     }
 
@@ -146,9 +205,11 @@ const Register = () => {
     return true;
   };
 
-  // ============================================================
-  // NEXT
-  // ============================================================
+  /*
+  |--------------------------------------------------------------------------
+  | NEXT
+  |--------------------------------------------------------------------------
+  */
 
   const handleNext = () => {
     setError("");
@@ -171,26 +232,46 @@ const Register = () => {
     }
   };
 
-  // ============================================================
-  // BACK
-  // ============================================================
+  /*
+  |--------------------------------------------------------------------------
+  | BACK
+  |--------------------------------------------------------------------------
+  */
 
   const handleBack = () => {
+    if (loading) {
+      return;
+    }
+
     setError("");
     setSuccess("");
 
-    setStep((prev) => Math.max(1, prev - 1));
+    setStep((prev) =>
+      Math.max(1, prev - 1)
+    );
   };
 
-  // ============================================================
-  // REGISTER
-  // ============================================================
+  /*
+  |--------------------------------------------------------------------------
+  | REGISTER
+  |--------------------------------------------------------------------------
+  */
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (loading) {
+      return;
+    }
+
     setError("");
     setSuccess("");
+
+    /*
+    |--------------------------------------------------------------------------
+    | VALIDATE ALL STEPS
+    |--------------------------------------------------------------------------
+    */
 
     if (!validateStepOne()) {
       setStep(1);
@@ -205,28 +286,48 @@ const Register = () => {
     try {
       setLoading(true);
 
+      /*
+      |--------------------------------------------------------------------------
+      | CLEAN PAYLOAD
+      |--------------------------------------------------------------------------
+      */
+
       const payload = {
-        firstName: form.firstName.trim(),
-        lastName: form.lastName.trim(),
-        email: form.email.trim().toLowerCase(),
-        phone: form.phone.trim(),
-        password: form.password,
+        firstName:
+          form.firstName.trim(),
+
+        lastName:
+          form.lastName.trim(),
+
+        email:
+          form.email
+            .trim()
+            .toLowerCase(),
+
+        phone:
+          form.phone.trim(),
+
+        password:
+          form.password,
 
         ...(form.dateOfBirth
           ? {
-              dateOfBirth: form.dateOfBirth,
+              dateOfBirth:
+                form.dateOfBirth,
             }
           : {}),
 
         ...(form.gender
           ? {
-              gender: form.gender,
+              gender:
+                form.gender,
             }
           : {}),
 
         ...(form.address.trim()
           ? {
-              address: form.address.trim(),
+              address:
+                form.address.trim(),
             }
           : {}),
 
@@ -249,32 +350,52 @@ const Register = () => {
         "========== REGISTRATION START =========="
       );
 
-      console.log("REGISTER PAYLOAD:", payload);
-
-      /*
-       * IMPORTANT
-       *
-       * This endpoint must create:
-       *
-       * 1. User
-       * 2. Gym Member profile
-       * 3. Link Member.user -> User._id
-       *
-       * Otherwise checkout will show:
-       *
-       * "Your account is not connected to a gym member profile."
-       */
-
-      const response = await api.post(
-        "/auth/register",
-        payload
+      console.log(
+        "REGISTER PAYLOAD:",
+        {
+          ...payload,
+          password: "********",
+        }
       );
 
-      console.log("REGISTER RESPONSE:", response);
+      /*
+      |--------------------------------------------------------------------------
+      | IMPORTANT
+      |--------------------------------------------------------------------------
+      |
+      | Backend should create:
+      |
+      | 1. User
+      | 2. Member
+      | 3. Member.user -> User._id
+      | 4. Access token
+      | 5. Refresh token
+      |
+      */
 
-      const data = response?.data || {};
+      const response =
+        await api.post(
+          "/auth/register",
+          payload
+        );
 
-      if (data?.success === false) {
+      console.log(
+        "REGISTER RESPONSE:",
+        response
+      );
+
+      const data =
+        response?.data || {};
+
+      /*
+      |--------------------------------------------------------------------------
+      | BACKEND ERROR
+      |--------------------------------------------------------------------------
+      */
+
+      if (
+        data?.success === false
+      ) {
         throw new Error(
           data?.message ||
             "Registration failed. Please try again."
@@ -282,87 +403,118 @@ const Register = () => {
       }
 
       /*
-       * Support different backend response structures.
-       */
-      const authData = data?.data || {};
+      |--------------------------------------------------------------------------
+      | NORMALIZE RESPONSE
+      |--------------------------------------------------------------------------
+      |
+      | Supports:
+      |
+      | data.data.accessToken
+      | data.accessToken
+      |
+      | data.data.user
+      | data.user
+      |
+      */
+
+      const authData =
+        data?.data || {};
 
       const accessToken =
-        authData.accessToken ||
-        data.accessToken ||
+        authData?.accessToken ||
+        data?.accessToken ||
         null;
 
       const refreshToken =
-        authData.refreshToken ||
-        data.refreshToken ||
+        authData?.refreshToken ||
+        data?.refreshToken ||
         null;
 
-      const user =
-        authData.user ||
-        data.user ||
+      const registeredUser =
+        authData?.user ||
+        data?.user ||
         null;
 
-      const member =
-        authData.member ||
-        data.member ||
+      const registeredMember =
+        authData?.member ||
+        data?.member ||
         null;
 
-      console.log("REGISTERED USER:", user);
-      console.log("MEMBER PROFILE:", member);
-
       /*
-       * If backend automatically logs the user in,
-       * save authentication information.
-       */
-      if (accessToken) {
-        localStorage.setItem(
-          "accessToken",
-          accessToken
-        );
-      }
+      |--------------------------------------------------------------------------
+      | MEMBER ID
+      |--------------------------------------------------------------------------
+      */
 
-      if (refreshToken) {
-        localStorage.setItem(
-          "refreshToken",
-          refreshToken
-        );
-      }
-
-      if (user) {
-        localStorage.setItem(
-          "user",
-          JSON.stringify(user)
-        );
-      }
-
-      /*
-       * Save member information if backend returns it.
-       */
-      if (member) {
-        localStorage.setItem(
-          "member",
-          JSON.stringify(member)
-        );
-      }
-
-      /*
-       * If backend returns a member ID separately.
-       */
       const memberId =
-        member?._id ||
-        member?.id ||
-        authData.memberId ||
-        data.memberId ||
+        registeredMember?._id ||
+        registeredMember?.id ||
+        authData?.memberId ||
+        data?.memberId ||
         null;
 
-      if (memberId) {
-        localStorage.setItem(
-          "memberId",
-          memberId
+      console.log(
+        "REGISTERED USER:",
+        registeredUser
+      );
+
+      console.log(
+        "REGISTERED MEMBER:",
+        registeredMember
+      );
+
+      console.log(
+        "MEMBER ID:",
+        memberId
+      );
+
+      /*
+      |--------------------------------------------------------------------------
+      | AUTHENTICATED REGISTRATION
+      |--------------------------------------------------------------------------
+      |
+      | THIS IS THE IMPORTANT PART.
+      |
+      | We immediately put the newly registered
+      | user into AuthContext.
+      |
+      | Therefore:
+      |
+      | Register
+      |   ↓
+      | Authenticated
+      |   ↓
+      | Membership
+      |
+      | NO LOGIN SCREEN.
+      |
+      */
+
+      if (
+        !accessToken ||
+        !registeredUser
+      ) {
+        throw new Error(
+          "Registration succeeded, but the authentication session was not returned by the server."
         );
       }
+
+      setAuthSession({
+        accessToken,
+        refreshToken,
+        user: registeredUser,
+        member: registeredMember,
+        memberId,
+      });
+
+      /*
+      |--------------------------------------------------------------------------
+      | SUCCESS
+      |--------------------------------------------------------------------------
+      */
 
       setSuccess(
-        "Your Dynamics Gym account has been created successfully."
+        "Account created successfully. Taking you to membership selection..."
       );
 
       console.log(
@@ -370,23 +522,31 @@ const Register = () => {
       );
 
       /*
-       * Go to membership selection.
-       *
-       * If the backend automatically logged the user in,
-       * the membership page can continue normally.
-       */
+      |--------------------------------------------------------------------------
+      | GO DIRECTLY TO MEMBERSHIP
+      |--------------------------------------------------------------------------
+      */
+
       setTimeout(() => {
-        navigate("/membership", {
-          replace: true,
-          state: {
-            registrationComplete: true,
-            email: form.email
-              .trim()
-              .toLowerCase(),
-            memberId,
-          },
-        });
-      }, 1000);
+        navigate(
+          "/membership",
+          {
+            replace: true,
+
+            state: {
+              registrationComplete:
+                true,
+
+              email:
+                form.email
+                  .trim()
+                  .toLowerCase(),
+
+              memberId,
+            },
+          }
+        );
+      }, 700);
     } catch (err) {
       console.error(
         "========== REGISTRATION ERROR =========="
@@ -408,6 +568,17 @@ const Register = () => {
           err?.message ||
           "Unable to create your account. Please try again."
       );
+
+      /*
+      |--------------------------------------------------------------------------
+      | IMPORTANT
+      |--------------------------------------------------------------------------
+      |
+      | If registration fails, keep the
+      | user on the current step.
+      |
+      */
+
     } finally {
       setLoading(false);
 
@@ -419,11 +590,13 @@ const Register = () => {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#080808] text-[#F5F1E8]">
+
       <PublicNavbar />
 
       <main className="relative min-h-screen pt-24">
 
         {/* Background */}
+
         <div
           className="absolute inset-0 bg-cover bg-center opacity-[0.13]"
           style={{
@@ -437,9 +610,11 @@ const Register = () => {
         <div className="relative mx-auto max-w-[1250px] px-6 py-12 sm:px-10 lg:px-16 lg:py-20">
 
           {/* Header */}
+
           <div className="mx-auto mb-12 max-w-2xl text-center">
 
             <div className="mb-5 flex items-center justify-center gap-3">
+
               <span className="h-px w-8 bg-[#E7AE4F]" />
 
               <span className="text-[10px] uppercase tracking-[0.4em] text-[#E7AE4F]">
@@ -447,6 +622,7 @@ const Register = () => {
               </span>
 
               <span className="h-px w-8 bg-[#E7AE4F]" />
+
             </div>
 
             <h1 className="font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl">
@@ -460,12 +636,15 @@ const Register = () => {
               Create your Dynamics Gym account and take the
               first step toward a stronger version of yourself.
             </p>
+
           </div>
 
           {/* Content */}
+
           <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr]">
 
             {/* LEFT PANEL */}
+
             <div className="hidden flex-col justify-between border border-white/[0.08] bg-white/[0.025] p-8 lg:flex xl:p-10">
 
               <div>
@@ -473,13 +652,16 @@ const Register = () => {
                 <div className="mb-10 flex items-center gap-3">
 
                   <div className="flex h-11 w-11 items-center justify-center border border-[#E7AE4F]/30 bg-[#E7AE4F]/[0.08]">
+
                     <Dumbbell
                       size={21}
                       className="text-[#E7AE4F]"
                     />
+
                   </div>
 
                   <div>
+
                     <div className="font-serif text-lg">
                       DYNAMICS
                     </div>
@@ -487,6 +669,7 @@ const Register = () => {
                     <div className="text-[8px] tracking-[0.35em] text-[#E7AE4F]">
                       FITNESS CLUB
                     </div>
+
                   </div>
 
                 </div>
@@ -527,20 +710,25 @@ const Register = () => {
                   />
 
                 </div>
+
               </div>
 
               <div className="mt-12 border-t border-white/[0.07] pt-6">
+
                 <p className="text-[11px] uppercase tracking-[0.25em] text-white/25">
                   Train. Perform. Evolve.
                 </p>
+
               </div>
 
             </div>
 
             {/* REGISTRATION CARD */}
+
             <div className="border border-white/[0.08] bg-[#101010]/95 shadow-2xl">
 
               {/* Progress */}
+
               <div className="border-b border-white/[0.07] px-6 py-5 sm:px-8">
 
                 <div className="flex items-center justify-between">
@@ -579,17 +767,22 @@ const Register = () => {
                 <div className="p-6 sm:p-8 lg:p-10">
 
                   {/* Error */}
+
                   {error && (
                     <div className="mb-6 border border-red-500/20 bg-red-500/[0.06] px-4 py-3">
+
                       <p className="text-sm text-red-300">
                         {error}
                       </p>
+
                     </div>
                   )}
 
                   {/* Success */}
+
                   {success && (
                     <div className="mb-6 flex items-center gap-3 border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3">
+
                       <Check
                         size={17}
                         className="text-emerald-400"
@@ -598,14 +791,17 @@ const Register = () => {
                       <p className="text-sm text-emerald-300">
                         {success}
                       </p>
+
                     </div>
                   )}
 
                   {/* STEP 1 */}
+
                   {step === 1 && (
                     <div>
 
                       <div className="mb-8">
+
                         <p className="text-[10px] uppercase tracking-[0.3em] text-[#E7AE4F]">
                           Step 01
                         </p>
@@ -617,6 +813,7 @@ const Register = () => {
                         <p className="mt-2 text-sm text-white/40">
                           Let's start with your basic information.
                         </p>
+
                       </div>
 
                       <div className="grid gap-5 sm:grid-cols-2">
@@ -697,6 +894,7 @@ const Register = () => {
                         />
 
                         <div className="sm:col-span-2">
+
                           <InputField
                             label="Address"
                             name="address"
@@ -705,17 +903,21 @@ const Register = () => {
                             placeholder="Addis Ababa, Ethiopia"
                             icon={MapPin}
                           />
+
                         </div>
 
                       </div>
+
                     </div>
                   )}
 
                   {/* STEP 2 */}
+
                   {step === 2 && (
                     <div>
 
                       <div className="mb-8">
+
                         <p className="text-[10px] uppercase tracking-[0.3em] text-[#E7AE4F]">
                           Step 02
                         </p>
@@ -728,6 +930,7 @@ const Register = () => {
                           Create a secure password for your member
                           account.
                         </p>
+
                       </div>
 
                       <div className="space-y-5">
@@ -785,6 +988,7 @@ const Register = () => {
                             />
 
                           </div>
+
                         </div>
 
                         <label className="flex cursor-pointer items-start gap-3">
@@ -798,6 +1002,7 @@ const Register = () => {
                           />
 
                           <span className="text-xs leading-6 text-white/45">
+
                             I agree to the Dynamics Gym{" "}
 
                             <button
@@ -816,19 +1021,23 @@ const Register = () => {
                               Privacy Policy
                             </button>
                             .
+
                           </span>
 
                         </label>
 
                       </div>
+
                     </div>
                   )}
 
                   {/* STEP 3 */}
+
                   {step === 3 && (
                     <div>
 
                       <div className="mb-8">
+
                         <p className="text-[10px] uppercase tracking-[0.3em] text-[#E7AE4F]">
                           Step 03
                         </p>
@@ -841,6 +1050,7 @@ const Register = () => {
                           Add an emergency contact so we can keep
                           you safe while training.
                         </p>
+
                       </div>
 
                       <div className="space-y-5">
@@ -864,6 +1074,7 @@ const Register = () => {
                         />
 
                         {/* Summary */}
+
                         <div className="mt-8 border border-[#E7AE4F]/20 bg-[#E7AE4F]/[0.04] p-6">
 
                           <div className="mb-5 flex items-center gap-3">
@@ -905,15 +1116,18 @@ const Register = () => {
                             />
 
                           </div>
+
                         </div>
 
                       </div>
+
                     </div>
                   )}
 
                 </div>
 
                 {/* Actions */}
+
                 <div className="flex items-center justify-between border-t border-white/[0.07] px-6 py-5 sm:px-8">
 
                   {step > 1 ? (
@@ -949,6 +1163,7 @@ const Register = () => {
                         size={16}
                         className="transition-transform group-hover:translate-x-1"
                       />
+
                     </button>
                   ) : (
                     <button
@@ -956,6 +1171,7 @@ const Register = () => {
                       disabled={loading}
                       className="group inline-flex items-center gap-3 bg-[#E7AE4F] px-7 py-3.5 text-sm font-semibold text-black transition hover:bg-[#F2BD62] disabled:cursor-not-allowed disabled:opacity-50"
                     >
+
                       {loading
                         ? "Creating Account..."
                         : "Create Account"}
@@ -966,17 +1182,24 @@ const Register = () => {
                           className="transition-transform group-hover:translate-x-1"
                         />
                       )}
+
                     </button>
                   )}
 
                 </div>
+
               </form>
+
             </div>
+
           </div>
 
           {/* Login */}
+
           <div className="mt-8 text-center">
+
             <p className="text-sm text-white/35">
+
               Already have a Dynamics Gym account?
 
               <Link
@@ -985,18 +1208,24 @@ const Register = () => {
               >
                 Sign in
               </Link>
+
             </p>
+
           </div>
 
         </div>
+
       </main>
+
     </div>
   );
 };
 
-/* ============================================================
-   INPUT
-============================================================ */
+/*
+|--------------------------------------------------------------------------
+| INPUT
+|--------------------------------------------------------------------------
+*/
 
 const InputField = ({
   label,
@@ -1010,7 +1239,9 @@ const InputField = ({
 }) => {
   return (
     <div>
+
       <label className="mb-2 block text-xs font-medium uppercase tracking-[0.15em] text-white/45">
+
         {label}
 
         {required && (
@@ -1018,6 +1249,7 @@ const InputField = ({
             *
           </span>
         )}
+
       </label>
 
       <div className="relative">
@@ -1044,13 +1276,16 @@ const InputField = ({
         />
 
       </div>
+
     </div>
   );
 };
 
-/* ============================================================
-   SELECT
-============================================================ */
+/*
+|--------------------------------------------------------------------------
+| SELECT
+|--------------------------------------------------------------------------
+*/
 
 const SelectField = ({
   label,
@@ -1061,6 +1296,7 @@ const SelectField = ({
 }) => {
   return (
     <div>
+
       <label className="mb-2 block text-xs font-medium uppercase tracking-[0.15em] text-white/45">
         {label}
       </label>
@@ -1071,6 +1307,7 @@ const SelectField = ({
         onChange={onChange}
         className="w-full appearance-none border border-white/[0.09] bg-[#111111] px-4 py-3.5 text-sm text-white outline-none transition focus:border-[#E7AE4F]/50"
       >
+
         {options.map((option) => (
           <option
             key={option.value}
@@ -1080,14 +1317,18 @@ const SelectField = ({
             {option.label}
           </option>
         ))}
+
       </select>
+
     </div>
   );
 };
 
-/* ============================================================
-   PASSWORD
-============================================================ */
+/*
+|--------------------------------------------------------------------------
+| PASSWORD
+|--------------------------------------------------------------------------
+*/
 
 const PasswordField = ({
   label,
@@ -1100,12 +1341,15 @@ const PasswordField = ({
 }) => {
   return (
     <div>
+
       <label className="mb-2 block text-xs font-medium uppercase tracking-[0.15em] text-white/45">
+
         {label}
 
         <span className="ml-1 text-[#E7AE4F]">
           *
         </span>
+
       </label>
 
       <div className="relative">
@@ -1116,7 +1360,11 @@ const PasswordField = ({
         />
 
         <input
-          type={show ? "text" : "password"}
+          type={
+            show
+              ? "text"
+              : "password"
+          }
           name={name}
           value={value}
           onChange={onChange}
@@ -1137,13 +1385,16 @@ const PasswordField = ({
         </button>
 
       </div>
+
     </div>
   );
 };
 
-/* ============================================================
-   PASSWORD REQUIREMENT
-============================================================ */
+/*
+|--------------------------------------------------------------------------
+| PASSWORD REQUIREMENT
+|--------------------------------------------------------------------------
+*/
 
 const PasswordRequirement = ({
   text,
@@ -1176,9 +1427,11 @@ const PasswordRequirement = ({
   );
 };
 
-/* ============================================================
-   STEP INDICATOR
-============================================================ */
+/*
+|--------------------------------------------------------------------------
+| STEP INDICATOR
+|--------------------------------------------------------------------------
+*/
 
 const StepIndicator = ({
   number,
@@ -1219,9 +1472,11 @@ const StepIndicator = ({
   );
 };
 
-/* ============================================================
-   BENEFIT
-============================================================ */
+/*
+|--------------------------------------------------------------------------
+| BENEFIT
+|--------------------------------------------------------------------------
+*/
 
 const Benefit = ({
   icon: Icon,
@@ -1232,13 +1487,16 @@ const Benefit = ({
     <div className="flex gap-4">
 
       <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-white/[0.08] bg-white/[0.02]">
+
         <Icon
           size={17}
           className="text-[#E7AE4F]"
         />
+
       </div>
 
       <div>
+
         <h3 className="text-sm font-medium">
           {title}
         </h3>
@@ -1246,15 +1504,18 @@ const Benefit = ({
         <p className="mt-1 text-xs leading-5 text-white/35">
           {text}
         </p>
+
       </div>
 
     </div>
   );
 };
 
-/* ============================================================
-   SUMMARY
-============================================================ */
+/*
+|--------------------------------------------------------------------------
+| SUMMARY
+|--------------------------------------------------------------------------
+*/
 
 const SummaryItem = ({
   label,
@@ -1262,6 +1523,7 @@ const SummaryItem = ({
 }) => {
   return (
     <div>
+
       <p className="text-[9px] uppercase tracking-[0.2em] text-white/25">
         {label}
       </p>
@@ -1269,6 +1531,7 @@ const SummaryItem = ({
       <p className="mt-1 truncate text-sm text-white/65">
         {value || "Not provided"}
       </p>
+
     </div>
   );
 };
