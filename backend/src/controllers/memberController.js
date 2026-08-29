@@ -123,22 +123,22 @@ export const createMember = async (
       // Create Member
       // ---------------------------------
 
-     const member =
-  await Member.create({
-    user: user._id,
+      const member =
+        await Member.create({
+          user: user._id,
 
-    memberNumber,
+          memberNumber,
 
-    dateOfBirth,
-    gender,
-    address,
-    city,
-    emergencyContact,
-    fitnessProfile,
-    notes,
+          dateOfBirth,
+          gender,
+          address,
+          city,
+          emergencyContact,
+          fitnessProfile,
+          notes,
 
-    status: "active",
-  });
+          status: "active",
+        });
 
 
       return res.status(201).json({
@@ -204,31 +204,15 @@ export const createMember = async (
   }
 };
 
+
 export const getMembers = async (req, res) => {
   try {
     const {
-      page = 1,
-      limit = 20,
       search,
       status,
       gender,
     } = req.query;
 
-    const currentPage = Math.max(
-      parseInt(page, 10) || 1,
-      1
-    );
-
-    const perPage = Math.min(
-      Math.max(
-        parseInt(limit, 10) || 20,
-        1
-      ),
-      100
-    );
-
-    const skip =
-      (currentPage - 1) * perPage;
 
     // ---------------------------------
     // Build member filters
@@ -238,13 +222,16 @@ export const getMembers = async (req, res) => {
       isArchived: false,
     };
 
+
     if (status) {
       memberFilter.status = status;
     }
 
+
     if (gender) {
       memberFilter.gender = gender;
     }
+
 
     // ---------------------------------
     // Search users
@@ -284,6 +271,7 @@ export const getMembers = async (req, res) => {
       };
     }
 
+
     // ---------------------------------
     // Count
     // ---------------------------------
@@ -293,8 +281,9 @@ export const getMembers = async (req, res) => {
         memberFilter
       );
 
+
     // ---------------------------------
-    // Fetch members
+    // Fetch ALL members
     // ---------------------------------
 
     const members =
@@ -306,13 +295,12 @@ export const getMembers = async (req, res) => {
         })
         .sort({
           createdAt: -1,
-        })
-        .skip(skip)
-        .limit(perPage);
+        });
 
-    const totalPages = Math.ceil(
-      total / perPage
-    );
+
+    // ---------------------------------
+    // Return all members
+    // ---------------------------------
 
     return res.status(200).json({
       success: true,
@@ -320,23 +308,10 @@ export const getMembers = async (req, res) => {
       data: {
         members,
 
-        pagination: {
-          page: currentPage,
-
-          limit: perPage,
-
-          total,
-
-          totalPages,
-
-          hasNextPage:
-            currentPage < totalPages,
-
-          hasPreviousPage:
-            currentPage > 1,
-        },
+        total,
       },
     });
+
   } catch (error) {
     console.error(
       "Get members error:",
@@ -350,6 +325,7 @@ export const getMembers = async (req, res) => {
     });
   }
 };
+
 
 export const getMemberById = async (req, res) => {
   try {
@@ -394,6 +370,7 @@ export const getMemberById = async (req, res) => {
     });
   }
 };
+
 
 export const updateMember = async (req, res) => {
   try {
@@ -555,6 +532,7 @@ export const updateMember = async (req, res) => {
     });
   }
 };
+
 
 export const deleteMember = async (req, res) => {
   try {

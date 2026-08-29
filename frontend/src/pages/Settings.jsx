@@ -30,6 +30,7 @@ import {
   getProfile,
   changePassword,
   logoutUser,
+  updateProfileSettings,
 } from "../api/settingsApi";
 
 const DEFAULT_NOTIFICATIONS = {
@@ -149,7 +150,7 @@ const Settings = () => {
     );
   };
 
-  const handleAppearanceChange = (value) => {
+  const handleAppearanceChange = async (value) => {
     setAppearance(value);
 
     localStorage.setItem(
@@ -158,6 +159,14 @@ const Settings = () => {
     );
 
     applyAppearance(value);
+
+    try {
+      await updateProfileSettings({
+        appearance: value,
+      });
+    } catch (error) {
+      console.warn("Failed to persist appearance:", error);
+    }
 
     showMessage(
       `Appearance changed to ${
@@ -175,7 +184,7 @@ const Settings = () => {
      NOTIFICATIONS
   ========================================================= */
 
-  const handleNotificationToggle = (key) => {
+  const handleNotificationToggle = async (key) => {
     setNotifications((previous) => {
       const updated = {
         ...previous,
@@ -192,6 +201,14 @@ const Settings = () => {
           detail: updated,
         })
       );
+
+      const payload = {
+        notificationPreferences: updated,
+      };
+
+      updateProfileSettings(payload).catch((err) => {
+        console.warn("Failed to persist notification preferences:", err);
+      });
 
       return updated;
     });

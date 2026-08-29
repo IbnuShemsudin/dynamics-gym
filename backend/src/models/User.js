@@ -57,6 +57,24 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
+    notificationPreferences: {
+      type: Object,
+      default: {
+        push: true,
+        membershipExpiry: true,
+        payment: true,
+        attendance: false,
+        training: true,
+        announcements: true,
+      },
+    },
+
+    appearance: {
+      type: String,
+      enum: ["dark", "light", "system"],
+      default: "dark",
+    },
+
     isActive: {
       type: Boolean,
       default: true,

@@ -32,32 +32,94 @@ const Topbar = ({ setMobileOpen }) => {
   );
 
   const [notifications, setNotifications] =
-    useState([
-      {
-        id: 1,
-        title: "Membership expiring",
-        message:
-          "A member subscription will expire soon.",
-        time: "10 min ago",
-        unread: true,
-      },
-      {
-        id: 2,
-        title: "Payment received",
-        message:
-          "A membership payment was successfully recorded.",
-        time: "1 hour ago",
-        unread: true,
-      },
-      {
-        id: 3,
-        title: "Training session",
-        message:
-          "You have an upcoming training session.",
-        time: "2 hours ago",
-        unread: false,
-      },
-    ]);
+    useState(() => {
+      try {
+        const savedDashboard =
+          JSON.parse(
+            localStorage.getItem(
+              "dynamics_dashboard_notifications"
+            ) || "[]"
+          );
+
+        if (Array.isArray(savedDashboard) && savedDashboard.length) {
+          return savedDashboard;
+        }
+
+        const savedSettings =
+          JSON.parse(
+            localStorage.getItem(
+              "dynamics_notifications"
+            ) || "null"
+          );
+
+        if (savedSettings && typeof savedSettings === "object") {
+          return [
+            {
+              id: Date.now(),
+              title: "Notification settings updated",
+              message:
+                "Your preference changes were saved successfully.",
+              time: "just now",
+              unread: false,
+            },
+          ];
+        }
+
+        return [
+          {
+            id: 1,
+            title: "Membership expiring",
+            message:
+              "A member subscription will expire soon.",
+            time: "10 min ago",
+            unread: true,
+          },
+          {
+            id: 2,
+            title: "Payment received",
+            message:
+              "A membership payment was successfully recorded.",
+            time: "1 hour ago",
+            unread: true,
+          },
+          {
+            id: 3,
+            title: "Training session",
+            message:
+              "You have an upcoming training session.",
+            time: "2 hours ago",
+            unread: false,
+          },
+        ];
+      } catch {
+        return [
+          {
+            id: 1,
+            title: "Membership expiring",
+            message:
+              "A member subscription will expire soon.",
+            time: "10 min ago",
+            unread: true,
+          },
+          {
+            id: 2,
+            title: "Payment received",
+            message:
+              "A membership payment was successfully recorded.",
+            time: "1 hour ago",
+            unread: true,
+          },
+          {
+            id: 3,
+            title: "Training session",
+            message:
+              "You have an upcoming training session.",
+            time: "2 hours ago",
+            unread: false,
+          },
+        ];
+      }
+    });
 
   /* =========================================================
      THEME
@@ -73,15 +135,52 @@ const Topbar = ({ setMobileOpen }) => {
       setTheme(selected);
     };
 
+    const handleNotificationSync = () => {
+      try {
+        const saved =
+          JSON.parse(
+            localStorage.getItem(
+              "dynamics_dashboard_notifications"
+            ) || "[]"
+          );
+
+        if (Array.isArray(saved) && saved.length) {
+          setNotifications(saved);
+        }
+      } catch {
+        // ignore invalid storage state
+      }
+    };
+
     window.addEventListener(
       "dynamics-theme-change",
       handleThemeChange
+    );
+
+    window.addEventListener(
+      "dynamics-notification-settings-change",
+      handleNotificationSync
+    );
+
+    window.addEventListener(
+      "dynamics-admin-notification",
+      handleNotificationSync
     );
 
     return () => {
       window.removeEventListener(
         "dynamics-theme-change",
         handleThemeChange
+      );
+
+      window.removeEventListener(
+        "dynamics-notification-settings-change",
+        handleNotificationSync
+      );
+
+      window.removeEventListener(
+        "dynamics-admin-notification",
+        handleNotificationSync
       );
     };
   }, []);
@@ -133,25 +232,39 @@ const Topbar = ({ setMobileOpen }) => {
     ).length;
 
   const markAllRead = () => {
-    setNotifications((previous) =>
-      previous.map((item) => ({
+    setNotifications((previous) => {
+      const updated = previous.map((item) => ({
         ...item,
         unread: false,
-      }))
-    );
+      }));
+
+      localStorage.setItem(
+        "dynamics_dashboard_notifications",
+        JSON.stringify(updated)
+      );
+
+      return updated;
+    });
   };
 
   const markNotificationRead = (id) => {
-    setNotifications((previous) =>
-      previous.map((item) =>
+    setNotifications((previous) => {
+      const updated = previous.map((item) =>
         item.id === id
           ? {
               ...item,
               unread: false,
             }
           : item
-      )
-    );
+      );
+
+      localStorage.setItem(
+        "dynamics_dashboard_notifications",
+        JSON.stringify(updated)
+      );
+
+      return updated;
+    });
   };
 
   /* =========================================================

@@ -147,6 +147,20 @@ const PaymentDetails = () => {
       const response = await approvePayment(id);
       const approvedPayment = response?.data?.payment;
 
+      const adminNotification =
+        response?.data?.adminNotification;
+
+      if (adminNotification) {
+        window.dispatchEvent(
+          new CustomEvent(
+            "dynamics-admin-notification",
+            {
+              detail: adminNotification,
+            }
+          )
+        );
+      }
+
       if (approvedPayment) {
         setPayment(approvedPayment);
       } else {
@@ -173,6 +187,19 @@ const PaymentDetails = () => {
       );
 
       const rejectedPayment = response?.data?.payment;
+      const adminNotification =
+        response?.data?.adminNotification;
+
+      if (adminNotification) {
+        window.dispatchEvent(
+          new CustomEvent(
+            "dynamics-admin-notification",
+            {
+              detail: adminNotification,
+            }
+          )
+        );
+      }
 
       if (rejectedPayment) {
         setPayment(rejectedPayment);

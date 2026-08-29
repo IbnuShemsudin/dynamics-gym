@@ -14,6 +14,8 @@ import Register from "./pages/public/Register";
 import Membership from "./pages/public/Membership";
 import Payment from "./pages/public/Payment";
 import Checkout from "./pages/public/Checkout";
+import Gallery from "./pages/public/Gallery";
+
 
 // ============================================================
 // MEMBER PAGES
@@ -104,7 +106,7 @@ function App() {
             path="/"
             element={<Home />}
           />
-
+   <Route path="/gallery" element={<Gallery />} />
           {/* LOGIN */}
 
           <Route

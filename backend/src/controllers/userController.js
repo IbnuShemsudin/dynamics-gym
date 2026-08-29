@@ -12,7 +12,18 @@ export const getProfile = async (req, res) => {
 
     res.json({
       success: true,
-      data: user,
+      data: {
+        ...user.toObject(),
+        notificationPreferences: user.notificationPreferences || {
+          push: true,
+          membershipExpiry: true,
+          payment: true,
+          attendance: false,
+          training: true,
+          announcements: true,
+        },
+        appearance: user.appearance || "dark",
+      },
     });
   } catch (error) {
     console.error("Get profile error:", error);
@@ -32,7 +43,14 @@ export const getProfile = async (req, res) => {
 
 export const updateProfile = async (req, res) => {
   try {
-    const { firstName, lastName, phone, profileImage } = req.body;
+    const {
+      firstName,
+      lastName,
+      phone,
+      profileImage,
+      notificationPreferences,
+      appearance,
+    } = req.body;
 
     const user = await User.findById(req.user._id);
 
@@ -43,10 +61,29 @@ export const updateProfile = async (req, res) => {
       });
     }
 
-    if (firstName !== undefined) user.firstName = firstName.trim();
-    if (lastName !== undefined) user.lastName = lastName.trim();
-    if (phone !== undefined) user.phone = phone.trim();
+    if (firstName !== undefined) user.firstName = String(firstName).trim();
+    if (lastName !== undefined) user.lastName = String(lastName).trim();
+    if (phone !== undefined) user.phone = String(phone || "").trim();
     if (profileImage !== undefined) user.profileImage = profileImage;
+
+    if (notificationPreferences) {
+      user.notificationPreferences = {
+        push: true,
+        membershipExpiry: true,
+        payment: true,
+        attendance: false,
+        training: true,
+        announcements: true,
+        ...user.notificationPreferences,
+        ...notificationPreferences,
+      };
+    }
+
+    if (appearance) {
+      user.appearance = ["dark", "light", "system"].includes(appearance)
+        ? appearance
+        : user.appearance;
+    }
 
     await user.save();
 
@@ -57,7 +94,18 @@ export const updateProfile = async (req, res) => {
     res.json({
       success: true,
       message: "Profile updated successfully.",
-      data: updatedUser,
+      data: {
+        ...updatedUser.toObject(),
+        notificationPreferences: updatedUser.notificationPreferences || {
+          push: true,
+          membershipExpiry: true,
+          payment: true,
+          attendance: false,
+          training: true,
+          announcements: true,
+        },
+        appearance: updatedUser.appearance || "dark",
+      },
     });
   } catch (error) {
     console.error("Update profile error:", error);

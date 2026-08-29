@@ -3,6 +3,12 @@ import mongoose from "mongoose";
 import Payment from "../models/Payment.js";
 import Member from "../models/Member.js";
 import Subscription from "../models/Subscription.js";
+import User from "../models/User.js";
+import {
+  buildAdminNotification,
+  buildPaymentStatusEmail,
+  sendEmailNotification,
+} from "../services/notificationService.js";
 
 // -----------------------------------------
 // Helper: Populate Payment
@@ -1143,6 +1149,35 @@ export const approvePayment = async (
         payment._id
       );
 
+    const memberUser = await User.findById(
+      payment.member
+    ).populate("member");
+
+    const memberName =
+      memberUser?.firstName &&
+      memberUser?.lastName
+        ? `${memberUser.firstName} ${memberUser.lastName}`
+        : "Member";
+
+    const emailContent = buildPaymentStatusEmail({
+      memberName,
+      status: "approved",
+      amount: payment.amount,
+      method: payment.method,
+      reference: payment.reference,
+    });
+
+    const adminNotification = buildAdminNotification({
+      title: "Payment approved",
+      message: `${memberName}'s payment for ${subscription.price} ETB was approved and the subscription is now active.`,
+    });
+
+    await sendEmailNotification({
+      to: memberUser?.email,
+      subject: emailContent.subject,
+      message: emailContent.message,
+    });
+
     return res.status(200).json({
       success: true,
 
@@ -1152,7 +1187,7 @@ export const approvePayment = async (
       data: {
         payment:
           populatedPayment,
-
+        adminNotification,
         paymentSummary: {
           subscriptionPrice:
             subscription.price,
@@ -1293,6 +1328,35 @@ export const rejectPayment = async (
         payment._id
       );
 
+    const memberUser = await User.findById(
+      payment.member
+    );
+
+    const memberName =
+      memberUser?.firstName &&
+      memberUser?.lastName
+        ? `${memberUser.firstName} ${memberUser.lastName}`
+        : "Member";
+
+    const emailContent = buildPaymentStatusEmail({
+      memberName,
+      status: "rejected",
+      amount: payment.amount,
+      method: payment.method,
+      reference: payment.reference,
+    });
+
+    const adminNotification = buildAdminNotification({
+      title: "Payment rejected",
+      message: `${memberName}'s payment was rejected. Reason: ${reason.trim()}`,
+    });
+
+    await sendEmailNotification({
+      to: memberUser?.email,
+      subject: emailContent.subject,
+      message: emailContent.message,
+    });
+
     return res.status(200).json({
       success: true,
 
@@ -1302,6 +1366,7 @@ export const rejectPayment = async (
       data: {
         payment:
           populatedPayment,
+        adminNotification,
       },
     });
   } catch (error) {

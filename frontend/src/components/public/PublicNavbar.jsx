@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import {
   Menu,
   X,
@@ -7,18 +8,19 @@ import {
   Home,
   Info,
   Target,
-  Users,
   Crown,
   Mail,
   LogIn,
   UserPlus,
+  Image,
 } from "lucide-react";
 
 import {
-  Link,
   useLocation,
   useNavigate,
 } from "react-router-dom";
+
+const NAVBAR_HEIGHT = 76;
 
 const PublicNavbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -33,7 +35,7 @@ const PublicNavbar = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 30);
     };
 
     handleScroll();
@@ -46,6 +48,14 @@ const PublicNavbar = () => {
   }, []);
 
   // ============================================================
+  // CLOSE MOBILE MENU WHEN ROUTE CHANGES
+  // ============================================================
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  // ============================================================
   // HANDLE HASH NAVIGATION
   // ============================================================
 
@@ -54,35 +64,32 @@ const PublicNavbar = () => {
       return;
     }
 
-    const hash = location.hash;
-
-    if (!hash) {
+    if (!location.hash) {
       return;
     }
 
-    const id = hash.replace("#", "");
+    const id = location.hash.substring(1);
 
-    // Wait until homepage content has rendered
     const timer = setTimeout(() => {
       const element = document.getElementById(id);
 
-      if (element) {
-        element.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
+      if (!element) {
+        console.warn(`Section #${id} was not found.`);
+        return;
       }
+
+      const top =
+        element.getBoundingClientRect().top +
+        window.scrollY -
+        NAVBAR_HEIGHT;
+
+      window.scrollTo({
+        top,
+        behavior: "smooth",
+      });
     }, 100);
 
     return () => clearTimeout(timer);
-  }, [location.pathname, location.hash]);
-
-  // ============================================================
-  // CLOSE MOBILE MENU
-  // ============================================================
-
-  useEffect(() => {
-    setMobileOpen(false);
   }, [location.pathname, location.hash]);
 
   // ============================================================
@@ -96,23 +103,31 @@ const PublicNavbar = () => {
     if (location.pathname === "/") {
       const element = document.getElementById(id);
 
-      if (element) {
-        window.history.replaceState(
-          null,
-          "",
-          `/#${id}`
-        );
-
-        element.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-
+      if (!element) {
+        console.warn(`Section #${id} was not found.`);
         return;
       }
+
+      const top =
+        element.getBoundingClientRect().top +
+        window.scrollY -
+        NAVBAR_HEIGHT;
+
+      navigate(`/#${id}`, {
+        replace: true,
+      });
+
+      requestAnimationFrame(() => {
+        window.scrollTo({
+          top,
+          behavior: "smooth",
+        });
+      });
+
+      return;
     }
 
-    // Navigate to homepage with hash
+    // Coming from another page
     navigate(`/#${id}`);
   };
 
@@ -124,11 +139,9 @@ const PublicNavbar = () => {
     setMobileOpen(false);
 
     if (location.pathname === "/") {
-      window.history.replaceState(
-        null,
-        "",
-        "/"
-      );
+      navigate("/", {
+        replace: true,
+      });
 
       window.scrollTo({
         top: 0,
@@ -142,6 +155,33 @@ const PublicNavbar = () => {
   };
 
   // ============================================================
+  // LOGIN
+  // ============================================================
+
+  const handleLogin = () => {
+    setMobileOpen(false);
+    navigate("/login");
+  };
+
+  // ============================================================
+  // REGISTER
+  // ============================================================
+
+  const handleRegister = () => {
+    setMobileOpen(false);
+    navigate("/register");
+  };
+
+  // ============================================================
+  // GALLERY
+  // ============================================================
+
+  const handleGallery = () => {
+    setMobileOpen(false);
+    navigate("/gallery");
+  };
+
+  // ============================================================
   // NAVIGATION ITEMS
   // ============================================================
 
@@ -149,134 +189,231 @@ const PublicNavbar = () => {
     {
       label: "Home",
       icon: Home,
-      action: handleHome,
+      type: "home",
+      path: "/",
     },
 
     {
       label: "About",
       icon: Info,
-      section: "about",
+      type: "section",
+      id: "about",
     },
 
     {
       label: "Programs",
       icon: Target,
-      section: "programs",
+      type: "section",
+      id: "programs",
     },
 
     {
-      label: "Trainers",
-      icon: Users,
-      section: "trainers",
+      label: "Gallery",
+      icon: Image,
+      type: "page",
+      path: "/gallery",
     },
 
     {
       label: "Membership",
       icon: Crown,
+      type: "page",
       path: "/membership",
     },
 
     {
       label: "Contact",
       icon: Mail,
-      section: "contact",
+      type: "section",
+      id: "contact",
     },
   ];
 
   // ============================================================
-  // RENDER NAV ITEM
+  // ACTIVE STATES
   // ============================================================
 
-  const renderNavItem = (item, mobile = false) => {
-    const Icon = item.icon;
+  const isSectionActive = (id) => {
+    return (
+      location.pathname === "/" &&
+      location.hash === `#${id}`
+    );
+  };
 
-    const commonClass = mobile
-      ? `
-        flex
-        w-full
-        items-center
-        gap-3
-        px-4
-        py-3
-        text-left
-        text-white/70
-        transition
-        hover:bg-white/[0.04]
-        hover:text-white
-      `
-      : `
-        flex
-        items-center
-        gap-2
-        text-sm
-        text-white/65
-        transition
-        hover:text-white
-      `;
+  const isHomeActive = () => {
+    return (
+      location.pathname === "/" &&
+      !location.hash
+    );
+  };
 
-    // ==========================================================
-    // NORMAL ROUTE
-    // ==========================================================
+  // ============================================================
+  // DESKTOP NAV ITEM
+  // ============================================================
 
-    if (item.path) {
-      const isActive =
-        location.pathname === item.path;
-
-      return (
-        <Link
-          key={item.label}
-          to={item.path}
-          onClick={() => setMobileOpen(false)}
-          className={`
-            ${commonClass}
-            ${
-              isActive
-                ? "text-[#E7AE4F]"
-                : ""
-            }
-          `}
-        >
-          {mobile && <Icon size={16} />}
-
-          {item.label}
-        </Link>
-      );
-    }
-
-    // ==========================================================
-    // SECTION
-    // ==========================================================
-
-    if (item.section) {
+  const renderDesktopItem = (item) => {
+    if (item.type === "home") {
       return (
         <button
           key={item.label}
           type="button"
-          onClick={() =>
-            scrollToSection(item.section)
-          }
-          className={commonClass}
+          onClick={handleHome}
+          className={`
+            text-sm
+            transition-colors
+            duration-200
+            ${
+              isHomeActive()
+                ? "text-[#E7AE4F]"
+                : "text-white/65 hover:text-white"
+            }
+          `}
         >
-          {mobile && <Icon size={16} />}
-
           {item.label}
         </button>
       );
     }
 
-    // ==========================================================
-    // HOME
-    // ==========================================================
+    if (item.type === "page") {
+      return (
+        <button
+          key={item.label}
+          type="button"
+          onClick={() => {
+            setMobileOpen(false);
+            navigate(item.path);
+          }}
+          className={`
+            text-sm
+            transition-colors
+            duration-200
+            ${
+              location.pathname === item.path
+                ? "text-[#E7AE4F]"
+                : "text-white/65 hover:text-white"
+            }
+          `}
+        >
+          {item.label}
+        </button>
+      );
+    }
 
     return (
       <button
         key={item.label}
         type="button"
-        onClick={item.action}
-        className={commonClass}
+        onClick={() => scrollToSection(item.id)}
+        className={`
+          text-sm
+          transition-colors
+          duration-200
+          ${
+            isSectionActive(item.id)
+              ? "text-[#E7AE4F]"
+              : "text-white/65 hover:text-white"
+          }
+        `}
       >
-        {mobile && <Icon size={16} />}
+        {item.label}
+      </button>
+    );
+  };
 
+  // ============================================================
+  // MOBILE NAV ITEM
+  // ============================================================
+
+  const renderMobileItem = (item) => {
+    const Icon = item.icon;
+
+    if (item.type === "home") {
+      return (
+        <button
+          key={item.label}
+          type="button"
+          onClick={handleHome}
+          className={`
+            flex
+            w-full
+            items-center
+            gap-3
+            px-4
+            py-3
+            text-left
+            text-sm
+            transition-colors
+            duration-200
+            ${
+              isHomeActive()
+                ? "bg-[#E7AE4F]/10 text-[#E7AE4F]"
+                : "text-white/70 hover:bg-white/[0.04] hover:text-white"
+            }
+          `}
+        >
+          <Icon size={17} />
+          {item.label}
+        </button>
+      );
+    }
+
+    if (item.type === "page") {
+      return (
+        <button
+          key={item.label}
+          type="button"
+          onClick={() => {
+            setMobileOpen(false);
+            navigate(item.path);
+          }}
+          className={`
+            flex
+            w-full
+            items-center
+            gap-3
+            px-4
+            py-3
+            text-left
+            text-sm
+            transition-colors
+            duration-200
+            ${
+              location.pathname === item.path
+                ? "bg-[#E7AE4F]/10 text-[#E7AE4F]"
+                : "text-white/70 hover:bg-white/[0.04] hover:text-white"
+            }
+          `}
+        >
+          <Icon size={17} />
+          {item.label}
+        </button>
+      );
+    }
+
+    return (
+      <button
+        key={item.label}
+        type="button"
+        onClick={() => scrollToSection(item.id)}
+        className={`
+          flex
+          w-full
+          items-center
+          gap-3
+          px-4
+          py-3
+          text-left
+          text-sm
+          transition-colors
+          duration-200
+          ${
+            isSectionActive(item.id)
+              ? "bg-[#E7AE4F]/10 text-[#E7AE4F]"
+              : "text-white/70 hover:bg-white/[0.04] hover:text-white"
+          }
+        `}
+      >
+        <Icon size={17} />
         {item.label}
       </button>
     );
@@ -291,39 +428,55 @@ const PublicNavbar = () => {
         top-0
         z-50
         transition-all
-        duration-500
+        duration-300
         ${
           scrolled
-            ? "border-b border-white/[0.08] bg-[#080808]/95 backdrop-blur-xl"
-            : "bg-black/20"
+            ? `
+              border-b
+              border-white/[0.08]
+              bg-[#080808]/95
+              shadow-[0_10px_30px_rgba(0,0,0,0.25)]
+              backdrop-blur-xl
+            `
+            : "bg-black/20 backdrop-blur-sm"
         }
       `}
     >
+
       {/* ======================================================
-          NAVBAR
+          MAIN NAVBAR
       ====================================================== */}
 
       <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-10">
+
         <div className="flex h-[76px] items-center justify-between">
 
           {/* ==================================================
               LOGO
           ================================================== */}
 
-          <Link
-            to="/"
-            onClick={() => setMobileOpen(false)}
+          <button
+            type="button"
+            onClick={handleHome}
+            aria-label="Go to Dynamics Gym home"
             className="group flex items-center gap-3"
           >
-            <div className="relative flex h-9 w-9 items-center justify-center">
+
+            <div className="flex h-9 w-9 items-center justify-center">
               <Dumbbell
                 size={25}
                 strokeWidth={1.8}
-                className="text-[#E7AE4F] transition-transform group-hover:scale-110"
+                className="
+                  text-[#E7AE4F]
+                  transition-transform
+                  duration-300
+                  group-hover:scale-110
+                "
               />
             </div>
 
-            <div className="flex flex-col leading-none">
+            <div className="flex flex-col text-left leading-none">
+
               <span className="font-serif text-xl tracking-wide text-[#F5F1E8]">
                 DYNAMICS
               </span>
@@ -331,17 +484,20 @@ const PublicNavbar = () => {
               <span className="mt-1 text-[9px] tracking-[0.35em] text-[#E7AE4F]">
                 FITNESS CLUB
               </span>
+
             </div>
-          </Link>
+
+          </button>
 
           {/* ==================================================
-              DESKTOP NAVIGATION
+              DESKTOP NAV
           ================================================== */}
 
-          <nav className="hidden items-center gap-7 lg:flex">
-            {navItems.map((item) =>
-              renderNavItem(item)
-            )}
+          <nav
+            className="hidden items-center gap-7 lg:flex"
+            aria-label="Main navigation"
+          >
+            {navItems.map(renderDesktopItem)}
           </nav>
 
           {/* ==================================================
@@ -350,16 +506,16 @@ const PublicNavbar = () => {
 
           <div className="hidden items-center gap-5 md:flex">
 
-            {/* LOGIN */}
-
-            <Link
-              to="/login"
+            <button
+              type="button"
+              onClick={handleLogin}
               className={`
                 inline-flex
                 items-center
                 gap-2
                 text-sm
-                transition
+                transition-colors
+                duration-200
                 ${
                   location.pathname === "/login"
                     ? "text-[#E7AE4F]"
@@ -368,14 +524,12 @@ const PublicNavbar = () => {
               `}
             >
               <LogIn size={15} />
-
               Member Login
-            </Link>
+            </button>
 
-            {/* REGISTER */}
-
-            <Link
-              to="/register"
+            <button
+              type="button"
+              onClick={handleRegister}
               className="
                 group
                 inline-flex
@@ -388,19 +542,28 @@ const PublicNavbar = () => {
                 text-sm
                 font-semibold
                 text-black
-                transition
+                transition-all
+                duration-300
                 hover:bg-[#F0BB5E]
+                hover:shadow-[0_0_20px_rgba(231,174,79,0.25)]
               "
             >
+
               <UserPlus size={15} />
 
               Join Dynamics
 
               <ArrowRight
                 size={15}
-                className="transition-transform group-hover:translate-x-1"
+                className="
+                  transition-transform
+                  duration-300
+                  group-hover:translate-x-1
+                "
               />
-            </Link>
+
+            </button>
+
           </div>
 
           {/* ==================================================
@@ -416,9 +579,7 @@ const PublicNavbar = () => {
             }
             aria-expanded={mobileOpen}
             onClick={() =>
-              setMobileOpen(
-                (prev) => !prev
-              )
+              setMobileOpen((prev) => !prev)
             }
             className="
               flex
@@ -427,15 +588,20 @@ const PublicNavbar = () => {
               items-center
               justify-center
               text-white
+              transition-colors
+              hover:text-[#E7AE4F]
               md:hidden
             "
           >
+
             {mobileOpen ? (
               <X size={24} />
             ) : (
               <Menu size={24} />
             )}
+
           </button>
+
         </div>
       </div>
 
@@ -456,6 +622,7 @@ const PublicNavbar = () => {
           }
         `}
       >
+
         <div
           className="
             border-t
@@ -467,25 +634,33 @@ const PublicNavbar = () => {
           "
         >
 
-          {/* NAVIGATION */}
+          <nav
+            className="flex flex-col gap-1"
+            aria-label="Mobile navigation"
+          >
+            {navItems.map(renderMobileItem)}
+          </nav>
 
-          <div className="flex flex-col gap-1">
-            {navItems.map((item) =>
-              renderNavItem(item, true)
-            )}
-          </div>
+          {/* MOBILE ACTIONS */}
 
-          {/* ACTIONS */}
+          <div
+            className="
+              mt-5
+              flex
+              flex-col
+              gap-3
+              border-t
+              border-white/[0.08]
+              pt-5
+            "
+          >
 
-          <div className="mt-5 flex flex-col gap-3 border-t border-white/[0.08] pt-5">
-
-            <Link
-              to="/login"
-              onClick={() =>
-                setMobileOpen(false)
-              }
+            <button
+              type="button"
+              onClick={handleLogin}
               className="
                 flex
+                w-full
                 items-center
                 justify-center
                 gap-2
@@ -500,17 +675,15 @@ const PublicNavbar = () => {
               "
             >
               <LogIn size={16} />
-
               Member Login
-            </Link>
+            </button>
 
-            <Link
-              to="/register"
-              onClick={() =>
-                setMobileOpen(false)
-              }
+            <button
+              type="button"
+              onClick={handleRegister}
               className="
                 flex
+                w-full
                 items-center
                 justify-center
                 gap-2
@@ -524,11 +697,10 @@ const PublicNavbar = () => {
               "
             >
               <UserPlus size={16} />
-
               Join Dynamics
-
               <ArrowRight size={15} />
-            </Link>
+            </button>
+
           </div>
 
           {/* BRAND */}
@@ -546,17 +718,24 @@ const PublicNavbar = () => {
               text-white/20
             "
           >
+
             <Dumbbell
               size={13}
               className="text-[#E7AE4F]/50"
             />
 
             Train. Perform. Evolve.
+
           </div>
+
         </div>
       </div>
+
     </header>
   );
 };
+
+
+
 
 export default PublicNavbar;

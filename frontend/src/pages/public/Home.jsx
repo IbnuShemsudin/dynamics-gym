@@ -1,3 +1,4 @@
+
 import {
   ArrowDown,
   ArrowRight,
@@ -9,11 +10,13 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import PublicNavbar from "../../components/public/PublicNavbar";
 
+const NAVBAR_HEIGHT = 76;
+
 const Home = () => {
   const navigate = useNavigate();
 
   // ============================================================
-  // SMOOTH SCROLL TO SECTION
+  // SCROLL TO SECTION
   // ============================================================
 
   const scrollToSection = (id) => {
@@ -24,34 +27,35 @@ const Home = () => {
       return;
     }
 
-    const navbarOffset = 90;
-
-    const elementPosition =
+    const top =
       element.getBoundingClientRect().top +
-      window.pageYOffset -
-      navbarOffset;
+      window.scrollY -
+      NAVBAR_HEIGHT;
 
     window.scrollTo({
-      top: elementPosition,
+      top,
       behavior: "smooth",
     });
   };
 
   // ============================================================
-  // NAVIGATION FROM ANY PAGE
+  // NAVIGATE TO SECTION
   // ============================================================
 
   const navigateToSection = (id) => {
-    if (window.location.pathname !== "/") {
-      navigate("/");
-      
-      // Wait for homepage to render
-      setTimeout(() => {
+    // Already on homepage
+    if (window.location.pathname === "/") {
+      window.history.replaceState(null, "", `/#${id}`);
+
+      requestAnimationFrame(() => {
         scrollToSection(id);
-      }, 100);
-    } else {
-      scrollToSection(id);
+      });
+
+      return;
     }
+
+    // Coming from another page
+    navigate(`/#${id}`);
   };
 
   return (
@@ -71,18 +75,35 @@ const Home = () => {
         id="home"
         className="relative flex min-h-screen items-center justify-center overflow-hidden"
       >
-
         {/* BACKGROUND */}
-        <div
-          className="absolute inset-0 bg-cover bg-center scale-105 transition-transform duration-1000"
-          style={{
-            backgroundImage:
-              "url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2200&q=90')",
-          }}
-        />
+
+       {/* =====================================================
+    HERO BACKGROUND VIDEO
+===================================================== */}
+{/* HERO BACKGROUND VIDEO CONTAINER */}
+<div className="absolute inset-0 overflow-hidden bg-[#080808]">
+  <video
+    className="h-full w-full object-cover object-center"
+    autoPlay
+    muted
+    loop
+    playsInline
+    preload="auto"
+    poster="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2200&q=90"
+  >
+    <source src="/videos/gym-hero.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+
+  {/* BALANCED OVERLAYS (Lightened to keep video visible) */}
+  <div className="absolute inset-0 bg-black/40" />
+  <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-[#080808]" />
+  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(231,174,79,0.06)_0%,transparent_70%)]" />
+</div>
 
         {/* OVERLAYS */}
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" />
+
+        <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px]" />
 
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-[#080808]" />
 
@@ -91,14 +112,16 @@ const Home = () => {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(231,174,79,0.08)_0%,transparent_65%)]" />
 
         {/* GRID */}
+
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
 
         {/* HERO CONTENT */}
-        <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 pt-28 sm:px-10 lg:px-16">
 
+        <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 pt-28 sm:px-10 lg:px-16">
           <div className="mx-auto max-w-4xl text-center">
 
             {/* EYEBROW */}
+
             <div className="mb-8 flex items-center justify-center gap-4">
 
               <span className="h-px w-12 bg-gradient-to-r from-transparent via-[#E7AE4F] to-[#E7AE4F]" />
@@ -107,11 +130,12 @@ const Home = () => {
                 Premium Fitness Experience
               </span>
 
-              <span className="h-px w-12 bg-gradient-to-l from-transparent via-[#E7AE4F] to-[#E7AEAE4F]" />
+              <span className="h-px w-12 bg-gradient-to-l from-transparent via-[#E7AE4F] to-[#E7AE4F]" />
 
             </div>
 
             {/* HEADING */}
+
             <h1 className="font-serif text-5xl leading-[0.92] tracking-[-0.03em] sm:text-6xl md:text-7xl lg:text-[96px]">
 
               <span className="block text-[#F5F1E8] drop-shadow-md">
@@ -125,6 +149,7 @@ const Home = () => {
             </h1>
 
             {/* DESCRIPTION */}
+
             <p className="mx-auto mt-8 max-w-2xl text-base font-light leading-8 tracking-wide text-white/60 sm:text-lg">
               Where world-class training meets exceptional
               atmosphere. A premium fitness experience
@@ -133,10 +158,11 @@ const Home = () => {
             </p>
 
             {/* BUTTONS */}
+
             <div className="mt-12 flex flex-col items-center justify-center gap-5 sm:flex-row">
 
               <Link
-                to="/register"
+                to="/membership"
                 className="group relative inline-flex min-w-[200px] items-center justify-center gap-3 overflow-hidden bg-[#E7AE4F] px-8 py-4 text-sm font-bold uppercase tracking-wider text-black transition-all duration-300 hover:scale-[1.02] hover:bg-[#F2BD62] hover:shadow-[0_0_30px_rgba(231,174,79,0.4)] active:scale-[0.98]"
               >
                 <span className="relative z-10 flex items-center gap-3">
@@ -151,7 +177,7 @@ const Home = () => {
 
               <button
                 type="button"
-                onClick={() => scrollToSection("about")}
+                onClick={() => navigateToSection("about")}
                 className="group inline-flex min-w-[180px] items-center justify-center gap-3 border border-white/10 bg-white/[0.03] px-8 py-4 text-sm font-medium uppercase tracking-wider text-white/80 backdrop-blur-md transition-all duration-300 hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
               >
                 Discover More
@@ -165,13 +191,13 @@ const Home = () => {
             </div>
 
           </div>
-
         </div>
 
         {/* SCROLL INDICATOR */}
+
         <button
           type="button"
-          onClick={() => scrollToSection("about")}
+          onClick={() => navigateToSection("about")}
           className="absolute bottom-10 left-1/2 flex -translate-x-1/2 cursor-pointer flex-col items-center gap-3"
           aria-label="Scroll to about section"
         >
@@ -180,9 +206,7 @@ const Home = () => {
           </span>
 
           <div className="h-10 w-px animate-pulse bg-gradient-to-b from-[#E7AE4F] via-[#E7AE4F]/50 to-transparent" />
-          
         </button>
-
       </section>
 
       {/* =====================================================
@@ -193,12 +217,12 @@ const Home = () => {
         id="about"
         className="relative scroll-mt-24 px-6 py-28 sm:px-10 sm:py-36 lg:px-16"
       >
-
         <div className="mx-auto max-w-[1300px]">
 
           <div className="grid items-center gap-16 lg:grid-cols-2 lg:gap-24">
 
             {/* IMAGE */}
+
             <div className="group relative">
 
               <div className="relative aspect-[4/5] overflow-hidden rounded-sm border border-white/10 bg-white/[0.02]">
@@ -220,6 +244,7 @@ const Home = () => {
             </div>
 
             {/* CONTENT */}
+
             <div>
 
               <div className="mb-6 flex items-center gap-3">
@@ -279,9 +304,7 @@ const Home = () => {
             </div>
 
           </div>
-
         </div>
-
       </section>
 
       {/* =====================================================
@@ -292,24 +315,32 @@ const Home = () => {
 
         <div className="mx-auto grid max-w-[1300px] grid-cols-2 lg:grid-cols-4">
 
-          <Stat number="01" value="Premium" label="Training Environment" />
+          <Stat
+            number="01"
+            value="Premium"
+            label="Training Environment"
+          />
 
-          <Stat number="02" value="Expert" label="Personal Coaching" />
+          <Stat
+            number="02"
+            value="Expert"
+            label="Personal Coaching"
+          />
 
-          <Stat number="03" value="24/7" label="Member Access" />
+          <Stat
+            number="03"
+            value="24/7"
+            label="Member Access"
+          />
 
-          <Stat number="04" value="Elite" label="Fitness Experience" />
+          <Stat
+            number="04"
+            value="Elite"
+            label="Fitness Experience"
+          />
 
         </div>
 
-          {/* {STATS_DATA.map((item, index) => (
-          <Stat 
-            key={index} 
-            number={`0${index + 1}`} 
-            value={item.value} 
-            label={item.label} 
-          />
-          ))} */}
       </section>
 
       {/* =====================================================
@@ -320,7 +351,6 @@ const Home = () => {
         id="programs"
         className="scroll-mt-24 px-6 py-28 sm:px-10 sm:py-36 lg:px-16"
       >
-
         <div className="mx-auto max-w-[1300px]">
 
           <div className="mb-16 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -381,7 +411,6 @@ const Home = () => {
           </div>
 
         </div>
-
       </section>
 
       {/* =====================================================
@@ -476,7 +505,6 @@ const Home = () => {
           </div>
 
         </div>
-
       </section>
 
       {/* =====================================================
@@ -524,7 +552,6 @@ const Home = () => {
           </Link>
 
         </div>
-
       </section>
 
       {/* =====================================================
@@ -541,6 +568,7 @@ const Home = () => {
           <div className="grid gap-12 md:grid-cols-4">
 
             {/* BRAND */}
+
             <div className="md:col-span-2">
 
               <div className="flex items-center gap-3">
@@ -570,6 +598,7 @@ const Home = () => {
               </p>
 
               {/* SOCIAL */}
+
               <div className="mt-8 flex items-center gap-4">
 
                 <a
@@ -625,10 +654,10 @@ const Home = () => {
                 </a>
 
               </div>
-
             </div>
 
             {/* NAVIGATION */}
+
             <div>
 
               <h3 className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E7AE4F]">
@@ -685,10 +714,10 @@ const Home = () => {
                 </Link>
 
               </div>
-
             </div>
 
             {/* CONTACT */}
+
             <div>
 
               <h3 className="text-xs font-semibold uppercase tracking-[0.25em] text-[#E7AE4F]">
@@ -715,6 +744,8 @@ const Home = () => {
 
           </div>
 
+          {/* COPYRIGHT */}
+
           <div className="mt-16 flex flex-col justify-between gap-4 border-t border-white/10 pt-8 text-xs font-light text-white/30 sm:flex-row">
 
             <span>
@@ -729,9 +760,7 @@ const Home = () => {
           </div>
 
         </div>
-
       </footer>
-
     </div>
   );
 };
@@ -783,7 +812,6 @@ const ProgramCard = ({
 
       <div className="absolute left-6 top-6 rounded-full border border-[#E7AE4F]/30 bg-black/50 px-3 py-1 text-[10px] font-bold tracking-[0.2em] text-[#E7AE4F] backdrop-blur-md">
         {number}
-        {/* {number.split('').join('\xa0')} */}
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 p-8 transition-transform duration-500 group-hover:-translate-y-1">
@@ -810,7 +838,6 @@ const ProgramCard = ({
         </div>
 
       </div>
-
     </div>
   );
 };
@@ -880,29 +907,27 @@ const MembershipCard = ({
               {feature}
 
             </div>
-            
           ))}
 
         </div>
 
+        <Link
+          to="/register"
+          className={`group mt-10 flex w-full items-center justify-center gap-2 py-4 text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
+            featured
+              ? "bg-[#E7AE4F] text-black hover:bg-[#F2BD62] hover:shadow-[0_0_20px_rgba(231,174,79,0.3)]"
+              : "border border-white/20 text-white hover:border-[#E7AE4F] hover:bg-[#E7AE4F]/5 hover:text-[#E7AE4F]"
+          }`}
+        >
+          Choose Plan
+
+          <ArrowRight
+            size={15}
+            className="transition-transform duration-300 group-hover:translate-x-1"
+          />
+        </Link>
+
       </div>
-
-      <Link
-        to="/register"
-        className={`group mt-10 flex w-full items-center justify-center gap-2 py-4 text-xs font-bold uppercase tracking-wider transition-all duration-300 ${
-          featured
-            ? "bg-[#E7AE4F] text-black hover:bg-[#F2BD62] hover:shadow-[0_0_20px_rgba(231,174,79,0.3)]"
-            : "border border-white/20 text-white hover:border-[#E7AE4F] hover:bg-[#E7AE4F]/5 hover:text-[#E7AE4F]"
-        }`}
-      >
-        Choose Plan
-
-        <ArrowRight
-          size={15}
-          className="transition-transform duration-300 group-hover:translate-x-1"
-        />
-      </Link>
-
     </div>
   );
 };

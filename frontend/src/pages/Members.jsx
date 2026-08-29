@@ -125,23 +125,16 @@ const [saving, setSaving] =
        */
 
       const data =
-        result?.data;
+        result?.data?.members ||
+        result?.data ||
+        result?.members ||
+        [];
 
-      let list = [];
-
-      if (Array.isArray(data)) {
-        list = data;
-      } else if (
-        Array.isArray(data?.members)
-      ) {
-        list = data.members;
-      } else if (
-        Array.isArray(result?.members)
-      ) {
-        list = result.members;
-      }
-
-      setMembers(list);
+      setMembers(
+        Array.isArray(data)
+          ? data
+          : []
+      );
 
     } catch (err) {
 
