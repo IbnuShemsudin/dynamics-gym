@@ -23,7 +23,7 @@ const PublicRoute = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080808]">
+      <div className="public-theme flex min-h-screen items-center justify-center bg-[#080808]">
 
         <div className="text-center">
 
@@ -131,7 +131,11 @@ const PublicRoute = () => {
   |--------------------------------------------------------------------------
   */
 
-  return <Outlet />;
+  return (
+    <div className="public-theme">
+      <Outlet />
+    </div>
+  );
 };
 
 export default PublicRoute;

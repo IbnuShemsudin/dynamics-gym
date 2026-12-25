@@ -19,6 +19,60 @@ body {
     sans-serif;
 }
 
+.public-theme {
+  min-height: 100vh;
+  background-color: #111318;
+  color: #fff;
+}
+
+.public-theme [class*="bg-[#080808]"],
+.public-theme [class*="bg-[#070707]"],
+.public-theme [class*="bg-[#050505]"] {
+  background-color: #111318 !important;
+}
+
+.public-theme [class*="bg-[#101010]"],
+.public-theme [class*="bg-[#111111]"] {
+  background-color: #1d2027 !important;
+}
+
+.public-theme [class~="bg-[#E7AE4F]"] {
+  background-color: #ff6500 !important;
+}
+
+.public-theme [class*="text-[#E7AE4F]"],
+.public-theme [class*="text-[#F2BD62]"] {
+  color: #ff6500 !important;
+}
+
+.public-theme [class*="text-[#F5F1E8]"] {
+  color: #fff !important;
+}
+
+.public-theme [class*="from-[#F2BD62]"] {
+  background-image: linear-gradient(90deg, #ff8133, #ff6500, #c84f00) !important;
+}
+
+.public-theme [class*="border-[#E7AE4F]"] {
+  border-color: #ff6500 !important;
+}
+
+.public-theme [class*="border-t-[#E7AE4F]"] {
+  border-top-color: #ff6500 !important;
+}
+
+.public-theme [class*="accent-[#E7AE4F]"] {
+  accent-color: #ff6500 !important;
+}
+
+.public-theme [class*="hover:bg-[#F2BD62]"]:hover {
+  background-color: #ff8133 !important;
+}
+
+.public-theme [class*="hover:text-[#F2BD62]"]:hover {
+  color: #ff8133 !important;
+}
+
 @layer components {
   .input-style {
     @apply w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none transition;
