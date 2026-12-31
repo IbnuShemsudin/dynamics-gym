@@ -261,7 +261,7 @@ const TrainerScheduleModal = ({
   // -----------------------------------------
 
   const inputClass =
-    "w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm text-white outline-none transition focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/10 disabled:opacity-50";
+    "w-full rounded-xl bg-[#15171c] border border-white/[0.06] px-3 py-2.5 text-sm text-white outline-none transition focus:border-[#ff6500]/50 focus:ring-2 focus:ring-[#ff6500]/10 disabled:opacity-50";
 
   return (
     <div
@@ -272,15 +272,15 @@ const TrainerScheduleModal = ({
         }
       }}
     >
-      <div className="w-full max-w-3xl max-h-[95vh] overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl">
+      <div className="w-full max-w-3xl max-h-[95vh] overflow-hidden rounded-2xl bg-[#1d2027] border border-white/[0.06] shadow-2xl">
         {/* Header */}
 
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-800">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
           <div className="flex items-center gap-4">
-            <div className="w-11 h-11 rounded-xl bg-cyan-400/10 border border-cyan-400/20 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-[#ff6500]/10 border border-[#ff6500]/20 flex items-center justify-center">
               <CalendarDays
                 size={21}
-                className="text-cyan-400"
+                className="text-[#ff6500]"
               />
             </div>
 
@@ -289,7 +289,7 @@ const TrainerScheduleModal = ({
                 Trainer Schedule
               </h2>
 
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-zinc-500 mt-1">
                 {trainerName || "Trainer"}
               </p>
             </div>
@@ -299,7 +299,7 @@ const TrainerScheduleModal = ({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition disabled:opacity-50"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition disabled:opacity-50"
           >
             <X size={20} />
           </button>
@@ -331,7 +331,7 @@ const TrainerScheduleModal = ({
                 Weekly Schedule
               </h3>
 
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-zinc-500 mt-1">
                 Enable the days this trainer is available
                 and configure their working hours.
               </p>
@@ -345,8 +345,8 @@ const TrainerScheduleModal = ({
                   key={item.day}
                   className={`rounded-2xl border p-4 transition ${
                     item.enabled
-                      ? "border-slate-800 bg-slate-950"
-                      : "border-slate-800/60 bg-slate-950/50"
+                      ? "border-white/[0.06] bg-[#15171c]"
+                      : "border-white/[0.06]/60 bg-[#15171c]/50"
                   }`}
                 >
                   <div className="grid grid-cols-1 lg:grid-cols-[180px_1fr_1fr] gap-4 items-center">
@@ -361,8 +361,8 @@ const TrainerScheduleModal = ({
                         disabled={loading}
                         className={`relative w-11 h-6 rounded-full transition ${
                           item.enabled
-                            ? "bg-cyan-400"
-                            : "bg-slate-700"
+                            ? "bg-[#ff6500]"
+                            : "bg-white/[0.12]"
                         }`}
                         aria-label={`Toggle ${item.day}`}
                       >
@@ -380,13 +380,13 @@ const TrainerScheduleModal = ({
                           className={`font-medium ${
                             item.enabled
                               ? "text-white"
-                              : "text-slate-500"
+                              : "text-zinc-500"
                           }`}
                         >
                           {formatDay(item.day)}
                         </p>
 
-                        <p className="text-xs text-slate-600">
+                        <p className="text-xs text-zinc-600">
                           {item.enabled
                             ? "Working day"
                             : "Day off"}
@@ -397,14 +397,14 @@ const TrainerScheduleModal = ({
                     {/* Start */}
 
                     <div>
-                      <label className="block text-xs text-slate-500 mb-2">
+                      <label className="block text-xs text-zinc-500 mb-2">
                         Start Time
                       </label>
 
                       <div className="relative">
                         <Clock
                           size={15}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-600 pointer-events-none"
                         />
 
                         <input
@@ -429,14 +429,14 @@ const TrainerScheduleModal = ({
                     {/* End */}
 
                     <div>
-                      <label className="block text-xs text-slate-500 mb-2">
+                      <label className="block text-xs text-zinc-500 mb-2">
                         End Time
                       </label>
 
                       <div className="relative">
                         <Clock
                           size={15}
-                          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-600 pointer-events-none"
                         />
 
                         <input
@@ -464,8 +464,8 @@ const TrainerScheduleModal = ({
 
             {/* Summary */}
 
-            <div className="mt-5 rounded-xl border border-cyan-400/10 bg-cyan-400/5 p-4">
-              <div className="flex items-center gap-2 text-sm text-cyan-400">
+            <div className="mt-5 rounded-xl border border-[#ff6500]/10 bg-[#ff6500]/5 p-4">
+              <div className="flex items-center gap-2 text-sm text-[#ff6500]">
                 <CalendarDays size={16} />
 
                 <span className="font-medium">
@@ -478,7 +478,7 @@ const TrainerScheduleModal = ({
                 </span>
               </div>
 
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-zinc-500 mt-1">
                 Disabled days will be treated as days off
                 for this trainer.
               </p>
@@ -487,12 +487,12 @@ const TrainerScheduleModal = ({
 
           {/* Footer */}
 
-          <div className="flex items-center justify-end gap-3 px-6 py-4 bg-slate-900 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 px-6 py-4 bg-[#1d2027] border-t border-white/[0.06]">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white transition disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl border border-white/[0.10] text-zinc-300 hover:bg-white/[0.06] hover:text-white transition disabled:opacity-50"
             >
               Cancel
             </button>
@@ -500,7 +500,7 @@ const TrainerScheduleModal = ({
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-semibold hover:bg-cyan-300 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#ff6500] text-white font-semibold hover:bg-[#ff8133] transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <>

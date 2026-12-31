@@ -29,10 +29,6 @@ const Subscriptions = () => {
   const [paymentStatus, setPaymentStatus] =
     useState("all");
 
-  useEffect(() => {
-    loadSubscriptions();
-  }, []);
-
   const loadSubscriptions = async (
     isRefresh = false
   ) => {
@@ -48,11 +44,6 @@ const Subscriptions = () => {
       const response =
         await getSubscriptions();
 
-      console.log(
-        "SUBSCRIPTIONS RESPONSE:",
-        response
-      );
-
       const data =
         response?.data?.subscriptions ||
         response?.data ||
@@ -64,11 +55,6 @@ const Subscriptions = () => {
           : []
       );
     } catch (err) {
-      console.error(
-        "SUBSCRIPTIONS ERROR:",
-        err
-      );
-
       setError(
         err?.response?.data?.message ||
           "Unable to load subscriptions."
@@ -78,6 +64,10 @@ const Subscriptions = () => {
       setRefreshing(false);
     }
   };
+
+  useEffect(() => {
+    loadSubscriptions();
+  }, []);
 
   const filteredSubscriptions =
     useMemo(() => {

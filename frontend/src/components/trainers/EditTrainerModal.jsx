@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   X,
   User,
@@ -8,7 +8,6 @@ import {
   Clock,
   Save,
   Plus,
-  Trash2,
   AlertCircle,
   Loader2,
 } from "lucide-react";
@@ -419,20 +418,20 @@ const EditTrainerModal = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
 
-      <div className="w-full max-w-5xl max-h-[95vh] overflow-y-auto bg-slate-950 border border-slate-800 rounded-2xl shadow-2xl">
+      <div className="w-full max-w-5xl max-h-[95vh] overflow-y-auto bg-[#15171c] border border-white/[0.06] rounded-2xl shadow-2xl">
 
         {/* ========================================================= */}
         {/* HEADER */}
         {/* ========================================================= */}
 
-        <div className="sticky top-0 z-10 bg-slate-950 border-b border-slate-800 px-6 py-5 flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-[#15171c] border-b border-white/[0.06] px-6 py-5 flex items-center justify-between">
 
           <div className="flex items-center gap-3">
 
-            <div className="w-11 h-11 rounded-xl bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-[#ff6500]/10 border border-[#ff6500]/20 flex items-center justify-center">
               <User
                 size={21}
-                className="text-cyan-400"
+                className="text-[#ff6500]"
               />
             </div>
 
@@ -441,7 +440,7 @@ const EditTrainerModal = ({
                 Edit Trainer
               </h2>
 
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-zinc-500">
                 Update trainer information and
                 schedule
               </p>
@@ -453,7 +452,7 @@ const EditTrainerModal = ({
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition"
+            className="w-10 h-10 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition"
           >
             <X size={20} />
           </button>
@@ -576,7 +575,7 @@ const EditTrainerModal = ({
               <button
                 type="button"
                 onClick={addCertification}
-                className="px-4 rounded-xl bg-cyan-500 text-slate-950 hover:bg-cyan-400 transition"
+                className="px-4 rounded-xl bg-[#ff6500] text-white hover:bg-[#ff8133] transition"
               >
                 <Plus size={18} />
               </button>
@@ -591,7 +590,7 @@ const EditTrainerModal = ({
                   (certification, index) => (
                     <div
                       key={`${certification}-${index}`}
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200"
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] border border-white/[0.10] text-sm text-zinc-200"
                     >
 
                       <span>
@@ -605,7 +604,7 @@ const EditTrainerModal = ({
                             index
                           )
                         }
-                        className="text-slate-500 hover:text-red-400"
+                        className="text-zinc-500 hover:text-red-400"
                       >
                         <X size={14} />
                       </button>
@@ -844,7 +843,7 @@ const EditTrainerModal = ({
                 (item, index) => (
                   <div
                     key={item.day}
-                    className="grid grid-cols-1 md:grid-cols-[160px_1fr_1fr] gap-4 items-center p-4 rounded-xl bg-slate-900 border border-slate-800"
+                    className="grid grid-cols-1 md:grid-cols-[160px_1fr_1fr] gap-4 items-center p-4 rounded-xl bg-[#1d2027] border border-white/[0.06]"
                   >
 
                     <label className="flex items-center gap-3 cursor-pointer">
@@ -861,7 +860,7 @@ const EditTrainerModal = ({
                             e.target.checked
                           )
                         }
-                        className="w-4 h-4 accent-cyan-500"
+                        className="w-4 h-4 accent-[#ff6500]"
                       />
 
                       <span className="capitalize font-medium">
@@ -871,7 +870,7 @@ const EditTrainerModal = ({
                     </label>
 
                     <div>
-                      <label className="block text-xs text-slate-500 mb-1">
+                      <label className="block text-xs text-zinc-500 mb-1">
                         Start Time
                       </label>
 
@@ -895,7 +894,7 @@ const EditTrainerModal = ({
                     </div>
 
                     <div>
-                      <label className="block text-xs text-slate-500 mb-1">
+                      <label className="block text-xs text-zinc-500 mb-1">
                         End Time
                       </label>
 
@@ -930,13 +929,13 @@ const EditTrainerModal = ({
           {/* ACTIONS */}
           {/* ===================================================== */}
 
-          <div className="sticky bottom-0 -mx-6 -mb-6 px-6 py-5 bg-slate-950 border-t border-slate-800 flex flex-col sm:flex-row sm:justify-end gap-3">
+          <div className="sticky bottom-0 -mx-6 -mb-6 px-6 py-5 bg-[#15171c] border-t border-white/[0.06] flex flex-col sm:flex-row sm:justify-end gap-3">
 
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-5 py-3 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition"
+              className="px-5 py-3 rounded-xl bg-white/[0.06] text-zinc-300 hover:bg-white/[0.10] hover:text-white transition"
             >
               Cancel
             </button>
@@ -944,7 +943,7 @@ const EditTrainerModal = ({
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#ff6500] hover:bg-[#ff8133] text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
 
               {loading ? (
@@ -1022,10 +1021,10 @@ const SectionTitle = ({
   return (
     <div className="flex items-start gap-3 mb-5">
 
-      <div className="w-9 h-9 rounded-lg bg-cyan-500/10 flex items-center justify-center shrink-0">
+      <div className="w-9 h-9 rounded-lg bg-[#ff6500]/10 flex items-center justify-center shrink-0">
         <Icon
           size={18}
-          className="text-cyan-400"
+          className="text-[#ff6500]"
         />
       </div>
 
@@ -1034,7 +1033,7 @@ const SectionTitle = ({
           {title}
         </h3>
 
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-zinc-500 mt-0.5">
           {description}
         </p>
       </div>
@@ -1061,7 +1060,7 @@ const Input = ({
 }) => {
   return (
     <div>
-      <label className="block text-sm font-medium text-slate-300 mb-2">
+      <label className="block text-sm font-medium text-zinc-300 mb-2">
         {label}
 
         {required && (
@@ -1100,7 +1099,7 @@ const Select = ({
 }) => {
   return (
     <div>
-      <label className="block text-sm font-medium text-slate-300 mb-2">
+      <label className="block text-sm font-medium text-zinc-300 mb-2">
         {label}
       </label>
 
@@ -1141,7 +1140,7 @@ const Textarea = ({
 }) => {
   return (
     <div>
-      <label className="block text-sm font-medium text-slate-300 mb-2">
+      <label className="block text-sm font-medium text-zinc-300 mb-2">
         {label}
       </label>
 

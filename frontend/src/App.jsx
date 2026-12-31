@@ -16,6 +16,8 @@ import Membership from "./pages/public/Membership";
 import Payment from "./pages/public/Payment";
 import Checkout from "./pages/public/Checkout";
 import Gallery from "./pages/public/Gallery";
+import Classes from "./pages/public/Classes";
+import Workouts from "./pages/public/Workouts";
 
 
 
@@ -69,25 +71,6 @@ import PublicRoute from "./routes/PublicRoutes";
 import DashboardLayout from "./components/layout/DashboardLayout";
 
 // ============================================================
-// PLACEHOLDER
-// ============================================================
-
-function Placeholder({ title }) {
-  return (
-    <div className="rounded-2xl border border-white/[0.06] bg-[#1b1f28] p-8">
-      <h1 className="text-2xl font-bold text-white">
-        {title}
-      </h1>
-
-      <p className="mt-2 text-sm text-slate-500">
-        This module is connected to the Dynamics Gym
-        dashboard and will be implemented next.
-      </p>
-    </div>
-  );
-}
-
-// ============================================================
 // APP
 // ============================================================
 
@@ -109,6 +92,8 @@ function App() {
             element={<Home />}
           />
    <Route path="/gallery" element={<Gallery />} />
+          <Route path="/classes" element={<Classes />} />
+          <Route path="/workouts" element={<Workouts />} />
           {/* LOGIN */}
 
           <Route

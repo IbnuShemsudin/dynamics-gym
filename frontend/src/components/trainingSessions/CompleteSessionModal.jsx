@@ -111,11 +111,11 @@ const CompleteSessionModal = ({
         onClick={(e) =>
           e.stopPropagation()
         }
-        className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl"
+        className="w-full max-w-lg bg-[#1d2027] border border-white/[0.06] rounded-3xl shadow-2xl"
       >
         {/* Header */}
 
-        <div className="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="px-6 py-5 border-b border-white/[0.06] flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center">
               <CheckCircle2
@@ -129,7 +129,7 @@ const CompleteSessionModal = ({
                 Complete Session
               </h2>
 
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-zinc-500 mt-1">
                 Mark this training session as completed.
               </p>
             </div>
@@ -138,7 +138,7 @@ const CompleteSessionModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-slate-800 transition"
+            className="p-2 rounded-xl hover:bg-white/[0.06] transition"
           >
             <X size={20} />
           </button>
@@ -162,10 +162,10 @@ const CompleteSessionModal = ({
 
             {/* Session Summary */}
 
-            <div className="bg-slate-950 rounded-2xl p-5 space-y-4">
+            <div className="bg-[#15171c] rounded-2xl p-5 space-y-4">
 
               <div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-zinc-500">
                   Session
                 </p>
 
@@ -178,7 +178,7 @@ const CompleteSessionModal = ({
               <div className="grid grid-cols-2 gap-4">
 
                 <div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-zinc-500">
                     Member
                   </p>
 
@@ -188,7 +188,7 @@ const CompleteSessionModal = ({
                 </div>
 
                 <div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-zinc-500">
                     Trainer
                   </p>
 
@@ -202,7 +202,7 @@ const CompleteSessionModal = ({
               <div className="grid grid-cols-2 gap-4">
 
                 <div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-zinc-500">
                     Date
                   </p>
 
@@ -216,7 +216,7 @@ const CompleteSessionModal = ({
                 </div>
 
                 <div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-zinc-500">
                     Time
                   </p>
 
@@ -235,7 +235,7 @@ const CompleteSessionModal = ({
               <div className="flex items-center gap-2 mb-2">
                 <MessageSquare
                   size={17}
-                  className="text-cyan-400"
+                  className="text-[#ff6500]"
                 />
 
                 <label className="text-sm font-medium">
@@ -253,10 +253,10 @@ const CompleteSessionModal = ({
                 rows={5}
                 maxLength={3000}
                 placeholder="Describe the member's performance, progress, observations, or recommendations..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none resize-none focus:border-cyan-400/50"
+                className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm text-white outline-none resize-none focus:border-[#ff6500]/50"
               />
 
-              <div className="text-right text-xs text-slate-600 mt-1">
+              <div className="text-right text-xs text-zinc-600 mt-1">
                 {feedback.length}/3000
               </div>
             </div>
@@ -275,13 +275,13 @@ const CompleteSessionModal = ({
 
           {/* Footer */}
 
-          <div className="border-t border-slate-800 px-6 py-4 flex justify-end gap-3">
+          <div className="border-t border-white/[0.06] px-6 py-4 flex justify-end gap-3">
 
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 transition"
+              className="px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] transition"
             >
               Cancel
             </button>
@@ -289,7 +289,7 @@ const CompleteSessionModal = ({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-semibold transition disabled:opacity-50"
             >
               {saving ? (
                 <Loader2

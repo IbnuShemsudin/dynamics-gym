@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  CreditCard,
   ShieldCheck,
   Smartphone,
   Building2,
@@ -1012,34 +1011,6 @@ const Payment = () => {
         </div>
 
       </main>
-
-    </div>
-  );
-};
-
-/*
-|--------------------------------------------------------------------------
-| PAYMENT PLACEHOLDER
-|--------------------------------------------------------------------------
-*/
-
-const PaymentPlaceholder = ({
-  label,
-  placeholder,
-}) => {
-  return (
-    <div>
-
-      <label className="mb-2 block text-[10px] uppercase tracking-[0.15em] text-white/35">
-        {label}
-      </label>
-
-      <input
-        type="text"
-        placeholder={placeholder}
-        disabled
-        className="w-full border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-sm text-white/30 outline-none placeholder:text-white/15"
-      />
 
     </div>
   );

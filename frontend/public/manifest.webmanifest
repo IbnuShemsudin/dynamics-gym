@@ -1,0 +1,35 @@
+{
+  "name": "Dynamics Gym",
+  "short_name": "Dynamics",
+  "description": "Train smarter with Dynamics Gym — classes, workouts, live rest timer, nutrition tools, and membership management.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111318",
+  "theme_color": "#ff6500",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Class Schedule",
+      "short_name": "Classes",
+      "url": "/classes"
+    },
+    {
+      "name": "Workouts & Tools",
+      "short_name": "Workouts",
+      "url": "/workouts"
+    },
+    {
+      "name": "Membership Plans",
+      "short_name": "Plans",
+      "url": "/membership"
+    }
+  ]
+}

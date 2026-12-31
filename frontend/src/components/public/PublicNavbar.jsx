@@ -13,6 +13,7 @@ import {
   LogIn,
   UserPlus,
   Image,
+  CalendarDays,
 } from "lucide-react";
 
 import {
@@ -173,15 +174,6 @@ const PublicNavbar = () => {
   };
 
   // ============================================================
-  // GALLERY
-  // ============================================================
-
-  const handleGallery = () => {
-    setMobileOpen(false);
-    navigate("/gallery");
-  };
-
-  // ============================================================
   // NAVIGATION ITEMS
   // ============================================================
 
@@ -205,6 +197,20 @@ const PublicNavbar = () => {
       icon: Target,
       type: "section",
       id: "programs",
+    },
+
+    {
+      label: "Classes",
+      icon: CalendarDays,
+      type: "page",
+      path: "/classes",
+    },
+
+    {
+      label: "Workouts",
+      icon: Dumbbell,
+      type: "page",
+      path: "/workouts",
     },
 
     {

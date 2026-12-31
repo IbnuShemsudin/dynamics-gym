@@ -6,7 +6,6 @@ import {
   UserRound,
   Mail,
   Phone,
-  MapPin,
   CalendarDays,
   CreditCard,
   Wallet,
@@ -36,10 +35,6 @@ const MemberProfile = () => {
   const [error, setError] = useState("");
   const [archiving, setArchiving] = useState(false);
 
-  useEffect(() => {
-    loadMember();
-  }, [id]);
-
   const loadMember = async () => {
     try {
       setLoading(true);
@@ -47,22 +42,12 @@ const MemberProfile = () => {
 
       const response = await getMember(id);
 
-      console.log(
-        "MEMBER PROFILE RESPONSE:",
-        response
-      );
-
       setMember(
         response?.data?.member ||
         response?.data ||
         null
       );
     } catch (err) {
-      console.error(
-        "MEMBER PROFILE ERROR:",
-        err
-      );
-
       setError(
         err?.response?.data?.message ||
         "Unable to load member."
@@ -71,6 +56,11 @@ const MemberProfile = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadMember();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   const handleArchive = async () => {
     const confirmed = window.confirm(

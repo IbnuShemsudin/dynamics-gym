@@ -65,7 +65,7 @@ const RoleRedirect = () => {
   ) {
     return (
       <Navigate
-        to="/admin/dashboard"
+        to="/dashboard"
         replace
       />
     );
@@ -80,7 +80,7 @@ const RoleRedirect = () => {
   if (role === "member") {
     return (
       <Navigate
-        to="/member/dashboard"
+        to="/member-dashboard"
         replace
       />
     );
@@ -95,7 +95,7 @@ const RoleRedirect = () => {
   if (role === "trainer") {
     return (
       <Navigate
-        to="/trainer/dashboard"
+        to="/"
         replace
       />
     );

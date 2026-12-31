@@ -8,11 +8,25 @@ dotenv.config();
 
 const createAdmin = async () => {
   try {
+    const email = (
+      process.env.ADMIN_EMAIL ||
+      "admin@dynamicsgym.local"
+    )
+      .trim()
+      .toLowerCase();
+
+    const password = process.env.ADMIN_PASSWORD;
+
+    if (!password || password.length < 8) {
+      console.error(
+        "ADMIN_PASSWORD environment variable is required (at least 8 characters)."
+      );
+      process.exit(1);
+    }
+
     await mongoose.connect(process.env.MONGODB_URI);
 
     console.log("Connected to MongoDB.");
-
-    const email = "admin@dynamicsgym.local";
 
     const existingAdmin = await User.findOne({
       email,
@@ -22,8 +36,6 @@ const createAdmin = async () => {
       console.log("Admin account already exists.");
       process.exit(0);
     }
-
-    const password = "Admin@123456";
 
     const hashedPassword = await bcrypt.hash(
       password,
@@ -47,9 +59,6 @@ DYNAMICS GYM ADMIN CREATED
 
 Email:
 ${admin.email}
-
-Password:
-${password}
 
 Role:
 ${admin.role}

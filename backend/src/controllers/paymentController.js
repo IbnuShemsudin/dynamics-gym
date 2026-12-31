@@ -570,6 +570,28 @@ export const submitCustomerPayment =
       }
 
       // -----------------------------------------
+      // Verify member ownership for non-staff users
+      // -----------------------------------------
+
+      const isStaff = [
+        "admin",
+        "manager",
+        "receptionist",
+      ].includes(req.user?.role);
+
+      if (
+        !isStaff &&
+        member.user?.toString() !==
+          req.user?._id?.toString()
+      ) {
+        return res.status(403).json({
+          success: false,
+          message:
+            "You can only submit a payment for your own member profile.",
+        });
+      }
+
+      // -----------------------------------------
       // Find subscription
       // -----------------------------------------
 

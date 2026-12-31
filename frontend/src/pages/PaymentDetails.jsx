@@ -49,21 +49,12 @@ const PaymentDetails = () => {
   // Load payment
   // -----------------------------------------
 
-  useEffect(() => {
-    loadPayment();
-  }, [id]);
-
   const loadPayment = async () => {
     try {
       setLoading(true);
       setError("");
 
       const response = await getPayment(id);
-
-      console.log(
-        "PAYMENT DETAILS:",
-        response
-      );
 
       const data =
         response?.data?.payment;
@@ -76,11 +67,6 @@ const PaymentDetails = () => {
 
       setPayment(data);
     } catch (err) {
-      console.error(
-        "LOAD PAYMENT ERROR:",
-        err
-      );
-
       setError(
         err?.response?.data?.message ||
           err?.message ||
@@ -90,6 +76,11 @@ const PaymentDetails = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadPayment();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   // -----------------------------------------
   // Refund payment

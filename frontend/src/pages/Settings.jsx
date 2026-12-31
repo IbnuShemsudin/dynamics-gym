@@ -21,7 +21,6 @@ import {
   Megaphone,
   CreditCard,
   CalendarDays,
-  MessageSquare,
   Check,
 } from "lucide-react";
 
@@ -43,6 +42,80 @@ const DEFAULT_NOTIFICATIONS = {
 };
 
 const DEFAULT_APPEARANCE = "dark";
+
+const applyAppearance = (value) => {
+  const root = document.documentElement;
+
+  let actualTheme = value;
+
+  if (value === "system") {
+    actualTheme = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    ).matches
+      ? "dark"
+      : "light";
+  }
+
+  root.dataset.theme = actualTheme;
+
+  root.classList.toggle(
+    "dynamics-light",
+    actualTheme === "light"
+  );
+
+  root.style.colorScheme = actualTheme;
+
+  window.dispatchEvent(
+    new CustomEvent("dynamics-theme-change", {
+      detail: {
+        theme: actualTheme,
+        preference: value,
+      },
+    })
+  );
+};
+
+const PasswordInput = ({
+  label,
+  name,
+  value,
+  onChange,
+  show,
+  setShow,
+  placeholder,
+}) => (
+  <div>
+    <label className="mb-2 block text-sm font-medium text-white/70">
+      {label}
+    </label>
+
+    <div className="relative">
+      <input
+        type={show ? "text" : "password"}
+        name={name}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        autoComplete="off"
+        className="w-full rounded-xl border border-white/[0.08] bg-[#1d2027] px-4 py-3 pr-12 text-white outline-none transition placeholder:text-white/25 focus:border-[#ff6500]/50 focus:ring-2 focus:ring-[#ff6500]/10"
+      />
+
+      <button
+        type="button"
+        onClick={() =>
+          setShow((previous) => !previous)
+        }
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+      >
+        {show ? (
+          <EyeOff size={18} />
+        ) : (
+          <Eye size={18} />
+        )}
+      </button>
+    </div>
+  </div>
+);
 
 const Settings = () => {
   const navigate = useNavigate();
@@ -74,81 +147,43 @@ const Settings = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [notifications, setNotifications] = useState(
-    DEFAULT_NOTIFICATIONS
-  );
-
-  const [appearance, setAppearance] = useState(
-    DEFAULT_APPEARANCE
-  );
-
-  /* =========================================================
-     LOAD SAVED SETTINGS
-  ========================================================= */
-
-  useEffect(() => {
+  const [notifications, setNotifications] = useState(() => {
     const savedNotifications = localStorage.getItem(
       "dynamics_notifications"
     );
 
-    const savedAppearance = localStorage.getItem(
-      "dynamics_appearance"
-    );
-
     if (savedNotifications) {
       try {
-        setNotifications({
+        return {
           ...DEFAULT_NOTIFICATIONS,
           ...JSON.parse(savedNotifications),
-        });
+        };
       } catch {
-        setNotifications(DEFAULT_NOTIFICATIONS);
+        return DEFAULT_NOTIFICATIONS;
       }
     }
 
-    if (savedAppearance) {
-      setAppearance(savedAppearance);
-      applyAppearance(savedAppearance);
-    } else {
-      applyAppearance(DEFAULT_APPEARANCE);
-    }
-  }, []);
+    return DEFAULT_NOTIFICATIONS;
+  });
+
+  const [appearance, setAppearance] = useState(() => {
+    return (
+      localStorage.getItem("dynamics_appearance") ||
+      DEFAULT_APPEARANCE
+    );
+  });
+
+  /* =========================================================
+     APPLY SAVED APPEARANCE
+  ========================================================= */
+
+  useEffect(() => {
+    applyAppearance(appearance);
+  }, [appearance]);
 
   /* =========================================================
      APPEARANCE
   ========================================================= */
-
-  const applyAppearance = (value) => {
-    const root = document.documentElement;
-
-    let actualTheme = value;
-
-    if (value === "system") {
-      actualTheme = window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches
-        ? "dark"
-        : "light";
-    }
-
-    root.dataset.theme = actualTheme;
-
-    root.classList.toggle(
-      "dynamics-light",
-      actualTheme === "light"
-    );
-
-    root.style.colorScheme = actualTheme;
-
-    window.dispatchEvent(
-      new CustomEvent("dynamics-theme-change", {
-        detail: {
-          theme: actualTheme,
-          preference: value,
-        },
-      })
-    );
-  };
 
   const handleAppearanceChange = async (value) => {
     setAppearance(value);
@@ -472,51 +507,6 @@ const Settings = () => {
     "member";
 
   /* =========================================================
-     PASSWORD INPUT
-  ========================================================= */
-
-  const PasswordInput = ({
-    label,
-    name,
-    value,
-    show,
-    setShow,
-    placeholder,
-  }) => (
-    <div>
-      <label className="mb-2 block text-sm font-medium text-white/70">
-        {label}
-      </label>
-
-      <div className="relative">
-        <input
-          type={show ? "text" : "password"}
-          name={name}
-          value={value}
-          onChange={handlePasswordChange}
-          placeholder={placeholder}
-          autoComplete="off"
-          className="w-full rounded-xl border border-white/[0.08] bg-[#11151d] px-4 py-3 pr-12 text-white outline-none transition placeholder:text-white/25 focus:border-[#ff6500]/50 focus:ring-2 focus:ring-[#ff6500]/10"
-        />
-
-        <button
-          type="button"
-          onClick={() =>
-            setShow((previous) => !previous)
-          }
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
-        >
-          {show ? (
-            <EyeOff size={18} />
-          ) : (
-            <Eye size={18} />
-          )}
-        </button>
-      </div>
-    </div>
-  );
-
-  /* =========================================================
      TOGGLE
   ========================================================= */
 
@@ -657,7 +647,7 @@ const Settings = () => {
         <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
           {/* SIDEBAR */}
 
-          <div className="dynamics-settings-sidebar h-fit rounded-2xl border border-white/[0.06] bg-[#11151d] p-3">
+          <div className="dynamics-settings-sidebar h-fit rounded-2xl border border-white/[0.06] bg-[#1d2027] p-3">
             <button
               onClick={() =>
                 setActiveSection("profile")
@@ -737,7 +727,7 @@ const Settings = () => {
             ===================================================== */}
 
             {activeSection === "profile" && (
-              <div className="dynamics-settings-card rounded-2xl border border-white/[0.06] bg-[#11151d] p-6">
+              <div className="dynamics-settings-card rounded-2xl border border-white/[0.06] bg-[#1d2027] p-6">
                 <div className="flex items-center gap-4 border-b border-white/[0.06] pb-6">
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#ff6500]/10 text-xl font-bold text-[#ff6500]">
                     {firstName
@@ -766,7 +756,7 @@ const Settings = () => {
                       First name
                     </label>
 
-                    <div className="dynamics-settings-input rounded-xl border border-white/[0.06] bg-[#0b0e13] px-4 py-3 text-white">
+                    <div className="dynamics-settings-input rounded-xl border border-white/[0.06] bg-[#15171c] px-4 py-3 text-white">
                       {firstName ||
                         "Not provided"}
                     </div>
@@ -777,7 +767,7 @@ const Settings = () => {
                       Last name
                     </label>
 
-                    <div className="dynamics-settings-input rounded-xl border border-white/[0.06] bg-[#0b0e13] px-4 py-3 text-white">
+                    <div className="dynamics-settings-input rounded-xl border border-white/[0.06] bg-[#15171c] px-4 py-3 text-white">
                       {lastName ||
                         "Not provided"}
                     </div>
@@ -788,7 +778,7 @@ const Settings = () => {
                       Email
                     </label>
 
-                    <div className="dynamics-settings-input flex items-center gap-3 rounded-xl border border-white/[0.06] bg-[#0b0e13] px-4 py-3 text-white">
+                    <div className="dynamics-settings-input flex items-center gap-3 rounded-xl border border-white/[0.06] bg-[#15171c] px-4 py-3 text-white">
                       <Mail
                         size={17}
                         className="text-white/30"
@@ -802,7 +792,7 @@ const Settings = () => {
                       Phone
                     </label>
 
-                    <div className="dynamics-settings-input flex items-center gap-3 rounded-xl border border-white/[0.06] bg-[#0b0e13] px-4 py-3 text-white">
+                    <div className="dynamics-settings-input flex items-center gap-3 rounded-xl border border-white/[0.06] bg-[#15171c] px-4 py-3 text-white">
                       <Phone
                         size={17}
                         className="text-white/30"
@@ -816,7 +806,7 @@ const Settings = () => {
                       Account role
                     </label>
 
-                    <div className="dynamics-settings-input rounded-xl border border-white/[0.06] bg-[#0b0e13] px-4 py-3 capitalize text-white">
+                    <div className="dynamics-settings-input rounded-xl border border-white/[0.06] bg-[#15171c] px-4 py-3 capitalize text-white">
                       {role}
                     </div>
                   </div>
@@ -837,7 +827,7 @@ const Settings = () => {
             ===================================================== */}
 
             {activeSection === "security" && (
-              <div className="dynamics-settings-card rounded-2xl border border-white/[0.06] bg-[#11151d] p-6">
+              <div className="dynamics-settings-card rounded-2xl border border-white/[0.06] bg-[#1d2027] p-6">
                 <div className="flex items-center gap-3 border-b border-white/[0.06] pb-6">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff6500]/10 text-[#ff6500]">
                     <Lock size={20} />
@@ -865,6 +855,7 @@ const Settings = () => {
                     value={
                       passwordForm.currentPassword
                     }
+                    onChange={handlePasswordChange}
                     show={
                       showCurrentPassword
                     }
@@ -880,6 +871,7 @@ const Settings = () => {
                     value={
                       passwordForm.newPassword
                     }
+                    onChange={handlePasswordChange}
                     show={
                       showNewPassword
                     }
@@ -895,6 +887,7 @@ const Settings = () => {
                     value={
                       passwordForm.confirmPassword
                     }
+                    onChange={handlePasswordChange}
                     show={
                       showConfirmPassword
                     }
@@ -904,7 +897,7 @@ const Settings = () => {
                     placeholder="Confirm new password"
                   />
 
-                  <div className="rounded-xl border border-white/[0.06] bg-[#0b0e13] p-4">
+                  <div className="rounded-xl border border-white/[0.06] bg-[#15171c] p-4">
                     <p className="text-xs font-semibold uppercase tracking-wider text-white/40">
                       Password requirements
                     </p>
@@ -954,7 +947,7 @@ const Settings = () => {
             ===================================================== */}
 
             {activeSection === "notifications" && (
-              <div className="dynamics-settings-card rounded-2xl border border-white/[0.06] bg-[#11151d] p-6">
+              <div className="dynamics-settings-card rounded-2xl border border-white/[0.06] bg-[#1d2027] p-6">
                 <div className="flex items-center gap-3 border-b border-white/[0.06] pb-6">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff6500]/10 text-[#ff6500]">
                     <Bell size={20} />
@@ -1025,7 +1018,7 @@ const Settings = () => {
                     }) => (
                       <div
                         key={key}
-                        className="dynamics-settings-option flex items-center gap-4 rounded-xl border border-white/[0.06] bg-[#0b0e13] p-4"
+                        className="dynamics-settings-option flex items-center gap-4 rounded-xl border border-white/[0.06] bg-[#15171c] p-4"
                       >
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] text-white/50">
                           <Icon size={18} />
@@ -1071,7 +1064,7 @@ const Settings = () => {
             ===================================================== */}
 
             {activeSection === "appearance" && (
-              <div className="dynamics-settings-card rounded-2xl border border-white/[0.06] bg-[#11151d] p-6">
+              <div className="dynamics-settings-card rounded-2xl border border-white/[0.06] bg-[#1d2027] p-6">
                 <div className="flex items-center gap-3 border-b border-white/[0.06] pb-6">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#ff6500]/10 text-[#ff6500]">
                     <Moon size={20} />
@@ -1134,7 +1127,7 @@ const Settings = () => {
                           className={`relative rounded-2xl border p-5 text-left transition ${
                             selected
                               ? "border-[#ff6500] bg-[#ff6500]/10"
-                              : "border-white/[0.06] bg-[#0b0e13] hover:border-white/20"
+                              : "border-white/[0.06] bg-[#15171c] hover:border-white/20"
                           }`}
                         >
                           {selected && (
@@ -1183,7 +1176,7 @@ const Settings = () => {
             ===================================================== */}
 
             {activeSection === "account" && (
-              <div className="dynamics-settings-card rounded-2xl border border-white/[0.06] bg-[#11151d] p-6">
+              <div className="dynamics-settings-card rounded-2xl border border-white/[0.06] bg-[#1d2027] p-6">
                 <div className="flex items-center gap-3 border-b border-white/[0.06] pb-6">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
                     <LogOut size={20} />

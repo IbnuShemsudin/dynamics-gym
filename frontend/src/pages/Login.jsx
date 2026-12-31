@@ -11,7 +11,6 @@ import {
   Mail,
   ShieldCheck,
   Sparkles,
-  UserPlus,
 } from "lucide-react";
 
 import { login } from "../api/authApi";
@@ -43,17 +42,9 @@ const Login = () => {
     try {
       const cleanEmail = email.trim().toLowerCase();
 
-      console.log("========== LOGIN START ==========");
-      console.log("Email:", cleanEmail);
-
       const response = await login(
         cleanEmail,
         password
-      );
-
-      console.log(
-        "LOGIN RESPONSE:",
-        response
       );
 
       if (!response?.success) {
@@ -108,16 +99,6 @@ const Login = () => {
       const role =
         user?.role?.toLowerCase();
 
-      console.log(
-        "LOGGED IN USER:",
-        user
-      );
-
-      console.log(
-        "USER ROLE:",
-        role
-      );
-
       /*
       |--------------------------------------------------------------------------
       | TRAINER
@@ -146,10 +127,6 @@ const Login = () => {
         user,
       });
 
-      console.log(
-        "AUTH SESSION SAVED"
-      );
-
       /*
       |--------------------------------------------------------------------------
       | SUCCESS MESSAGE
@@ -175,10 +152,6 @@ const Login = () => {
         role === "manager" ||
         role === "receptionist"
       ) {
-        console.log(
-          "REDIRECTING TO ADMIN DASHBOARD"
-        );
-
         navigate("/dashboard", {
           replace: true,
         });
@@ -193,10 +166,6 @@ const Login = () => {
       */
 
       if (role === "member") {
-        console.log(
-          "REDIRECTING TO PUBLIC WEBSITE"
-        );
-
         navigate("/", {
           replace: true,
         });
@@ -214,17 +183,6 @@ const Login = () => {
         "Your account role is not configured. Please contact the administrator."
       );
     } catch (error) {
-      console.error(
-        "========== LOGIN ERROR =========="
-      );
-
-      console.error(error);
-
-      console.error(
-        "SERVER RESPONSE:",
-        error?.response?.data
-      );
-
       const backendMessage =
         error?.response?.data?.message ||
         error?.response?.data?.error;
@@ -238,10 +196,6 @@ const Login = () => {
       setMessageType("error");
     } finally {
       setLoading(false);
-
-      console.log(
-        "========== LOGIN END =========="
-      );
     }
   };
 

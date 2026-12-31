@@ -1,24 +1,22 @@
 import api from "./client";
 
-export const login = async (
-  email,
-  password
-) => {
-  const response = await api.post(
-    "/auth/login",
-    {
-      email,
-      password,
-    }
-  );
+export const login = async (email, password) => {
+  const response = await api.post("/auth/login", {
+    email,
+    password,
+  });
 
   return response.data;
 };
 
 export const getMe = async () => {
-  const response = await api.get(
-    "/auth/me"
-  );
+  const response = await api.get("/auth/me");
+
+  return response.data;
+};
+
+export const logoutRequest = async () => {
+  const response = await api.post("/auth/logout");
 
   return response.data;
 };

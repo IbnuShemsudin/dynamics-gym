@@ -481,9 +481,9 @@ const Reports = () => {
           : 0,
       icon: Activity,
       className:
-        "text-slate-400",
+        "text-zinc-400",
       bg:
-        "bg-slate-400/10",
+        "bg-zinc-500/10",
     },
   ];
 
@@ -493,9 +493,9 @@ const Reports = () => {
       value: safeSessions.total,
       icon: CalendarCheck,
       className:
-        "text-cyan-400",
+        "text-[#ff8133]",
       bg:
-        "bg-cyan-400/10",
+        "bg-[#ff6500]/10",
     },
 
     {
@@ -665,8 +665,8 @@ const Reports = () => {
             safeOverview.totalMembers
           ).toLocaleString()}
           icon={Users}
-          iconClass="text-cyan-400"
-          iconBg="bg-cyan-400/10"
+          iconClass="text-[#ff8133]"
+          iconBg="bg-[#ff6500]/10"
         />
 
         <KpiCard
@@ -946,7 +946,7 @@ const Reports = () => {
                 safeAttendance.uniqueMembers
               }
               label="Members"
-              color="text-cyan-400"
+              color="text-[#ff8133]"
             />
 
             <StatBox

@@ -8,12 +8,25 @@ dotenv.config();
 
 const resetPassword = async () => {
   try {
+    const email = (
+      process.env.ADMIN_EMAIL ||
+      "admin@dynamicsgym.local"
+    )
+      .trim()
+      .toLowerCase();
+
+    const newPassword = process.env.ADMIN_PASSWORD;
+
+    if (!newPassword || newPassword.length < 8) {
+      console.error(
+        "ADMIN_PASSWORD environment variable is required (at least 8 characters)."
+      );
+      process.exit(1);
+    }
+
     await mongoose.connect(process.env.MONGODB_URI);
 
     console.log("MongoDB connected");
-
-    const email = "admin@dynamicsgym.local";
-    const newPassword = "Admin@12345";
 
     const user = await User.findOne({ email });
 
@@ -28,7 +41,8 @@ const resetPassword = async () => {
     );
 
     user.password = hashedPassword;
-
+    user.passwordChangedAt = new Date();
+    user.refreshToken = null;
     user.loginAttempts = 0;
     user.lockedUntil = null;
     user.isActive = true;
@@ -40,7 +54,6 @@ const resetPassword = async () => {
     console.log("ADMIN PASSWORD RESET SUCCESSFUL");
     console.log("================================");
     console.log(`Email: ${email}`);
-    console.log(`Password: ${newPassword}`);
     console.log("================================");
     console.log("");
 

@@ -323,13 +323,13 @@ const CreateTrainingSessionModal = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl"
+        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-[#1d2027] border border-white/[0.06] rounded-3xl shadow-2xl"
       >
         {/* Header */}
 
-        <div className="sticky top-0 z-10 bg-slate-900 border-b border-slate-800 px-6 py-5 flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-[#1d2027] border-b border-white/[0.06] px-6 py-5 flex items-center justify-between">
           <div>
-            <div className="flex items-center gap-2 text-cyan-400">
+            <div className="flex items-center gap-2 text-[#ff6500]">
               <CalendarDays size={18} />
 
               <span className="text-sm font-medium">
@@ -341,7 +341,7 @@ const CreateTrainingSessionModal = ({
               Schedule Training Session
             </h2>
 
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-sm text-zinc-500 mt-1">
               Schedule a session for an assigned member.
             </p>
           </div>
@@ -349,7 +349,7 @@ const CreateTrainingSessionModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-slate-800 transition"
+            className="p-2 rounded-xl hover:bg-white/[0.06] transition"
           >
             <X size={20} />
           </button>
@@ -361,10 +361,10 @@ const CreateTrainingSessionModal = ({
           <div className="p-12 flex flex-col items-center justify-center">
             <Loader2
               size={30}
-              className="animate-spin text-cyan-400"
+              className="animate-spin text-[#ff6500]"
             />
 
-            <p className="text-slate-400 mt-4">
+            <p className="text-zinc-400 mt-4">
               Loading members, trainers and assignments...
             </p>
           </div>
@@ -391,7 +391,7 @@ const CreateTrainingSessionModal = ({
                 <div className="flex items-center gap-2 mb-4">
                   <User
                     size={17}
-                    className="text-cyan-400"
+                    className="text-[#ff6500]"
                   />
 
                   <h3 className="font-semibold">
@@ -404,7 +404,7 @@ const CreateTrainingSessionModal = ({
                   {/* Member */}
 
                   <div>
-                    <label className="block text-sm text-slate-400 mb-2">
+                    <label className="block text-sm text-zinc-400 mb-2">
                       Member *
                     </label>
 
@@ -417,7 +417,7 @@ const CreateTrainingSessionModal = ({
                         )
                       }
                       required
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                      className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                     >
                       <option value="">
                         Select member
@@ -440,7 +440,7 @@ const CreateTrainingSessionModal = ({
                   {/* Trainer */}
 
                   <div>
-                    <label className="block text-sm text-slate-400 mb-2">
+                    <label className="block text-sm text-zinc-400 mb-2">
                       Assigned Trainer *
                     </label>
 
@@ -452,7 +452,7 @@ const CreateTrainingSessionModal = ({
                       disabled={
                         Boolean(form.assignment)
                       }
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50 disabled:opacity-60"
+                      className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50 disabled:opacity-60"
                     >
                       <option value="">
                         Select trainer
@@ -474,11 +474,11 @@ const CreateTrainingSessionModal = ({
                 {/* Assignment */}
 
                 {form.member && (
-                  <div className="mt-4 rounded-xl bg-slate-950 border border-slate-800 p-4">
+                  <div className="mt-4 rounded-xl bg-[#15171c] border border-white/[0.06] p-4">
                     {selectedAssignment ? (
                       <div>
                         <div className="flex items-center justify-between">
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-zinc-500">
                             Active Trainer Assignment
                           </p>
 
@@ -489,7 +489,7 @@ const CreateTrainingSessionModal = ({
 
                         <p className="text-sm font-medium mt-2">
                           Goal:{" "}
-                          <span className="text-cyan-400 capitalize">
+                          <span className="text-[#ff6500] capitalize">
                             {selectedAssignment.goal?.replace(
                               "_",
                               " "
@@ -498,7 +498,7 @@ const CreateTrainingSessionModal = ({
                         </p>
 
                         {selectedAssignment.notes && (
-                          <p className="text-xs text-slate-500 mt-2">
+                          <p className="text-xs text-zinc-500 mt-2">
                             {selectedAssignment.notes}
                           </p>
                         )}
@@ -519,7 +519,7 @@ const CreateTrainingSessionModal = ({
                 <div className="flex items-center gap-2 mb-4">
                   <Dumbbell
                     size={17}
-                    className="text-cyan-400"
+                    className="text-[#ff6500]"
                   />
 
                   <h3 className="font-semibold">
@@ -530,7 +530,7 @@ const CreateTrainingSessionModal = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                   <div>
-                    <label className="block text-sm text-slate-400 mb-2">
+                    <label className="block text-sm text-zinc-400 mb-2">
                       Session Type
                     </label>
 
@@ -538,7 +538,7 @@ const CreateTrainingSessionModal = ({
                       name="sessionType"
                       value={form.sessionType}
                       onChange={handleChange}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                      className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                     >
                       {sessionTypes.map((type) => (
                         <option
@@ -552,7 +552,7 @@ const CreateTrainingSessionModal = ({
                   </div>
 
                   <div>
-                    <label className="block text-sm text-slate-400 mb-2">
+                    <label className="block text-sm text-zinc-400 mb-2">
                       Title
                     </label>
 
@@ -562,14 +562,14 @@ const CreateTrainingSessionModal = ({
                       onChange={handleChange}
                       placeholder="e.g. Upper Body Training"
                       maxLength={200}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                      className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                     />
                   </div>
 
                 </div>
 
                 <div className="mt-4">
-                  <label className="block text-sm text-slate-400 mb-2">
+                  <label className="block text-sm text-zinc-400 mb-2">
                     Description
                   </label>
 
@@ -579,7 +579,7 @@ const CreateTrainingSessionModal = ({
                     onChange={handleChange}
                     rows={3}
                     placeholder="Describe the planned session..."
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-cyan-400/50"
+                    className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-[#ff6500]/50"
                   />
                 </div>
               </section>
@@ -590,7 +590,7 @@ const CreateTrainingSessionModal = ({
                 <div className="flex items-center gap-2 mb-4">
                   <Clock
                     size={17}
-                    className="text-cyan-400"
+                    className="text-[#ff6500]"
                   />
 
                   <h3 className="font-semibold">
@@ -601,7 +601,7 @@ const CreateTrainingSessionModal = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
                   <div>
-                    <label className="block text-sm text-slate-400 mb-2">
+                    <label className="block text-sm text-zinc-400 mb-2">
                       Date *
                     </label>
 
@@ -611,12 +611,12 @@ const CreateTrainingSessionModal = ({
                       value={form.date}
                       onChange={handleChange}
                       required
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                      className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm text-slate-400 mb-2">
+                    <label className="block text-sm text-zinc-400 mb-2">
                       Start Time *
                     </label>
 
@@ -626,12 +626,12 @@ const CreateTrainingSessionModal = ({
                       value={form.startTime}
                       onChange={handleChange}
                       required
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                      className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm text-slate-400 mb-2">
+                    <label className="block text-sm text-zinc-400 mb-2">
                       End Time *
                     </label>
 
@@ -641,12 +641,12 @@ const CreateTrainingSessionModal = ({
                       value={form.endTime}
                       onChange={handleChange}
                       required
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                      className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm text-slate-400 mb-2">
+                    <label className="block text-sm text-zinc-400 mb-2">
                       Duration
                     </label>
 
@@ -656,7 +656,7 @@ const CreateTrainingSessionModal = ({
                       value={form.durationMinutes}
                       onChange={handleChange}
                       min="1"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                      className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                     />
                   </div>
 
@@ -669,7 +669,7 @@ const CreateTrainingSessionModal = ({
                 <div className="flex items-center gap-2 mb-4">
                   <FileText
                     size={17}
-                    className="text-cyan-400"
+                    className="text-[#ff6500]"
                   />
 
                   <h3 className="font-semibold">
@@ -684,19 +684,19 @@ const CreateTrainingSessionModal = ({
                   rows={4}
                   maxLength={2000}
                   placeholder="Additional notes..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-cyan-400/50"
+                  className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-[#ff6500]/50"
                 />
               </section>
             </div>
 
             {/* Footer */}
 
-            <div className="sticky bottom-0 bg-slate-900 border-t border-slate-800 px-6 py-4 flex justify-end gap-3">
+            <div className="sticky bottom-0 bg-[#1d2027] border-t border-white/[0.06] px-6 py-4 flex justify-end gap-3">
               <button
                 type="button"
                 onClick={onClose}
                 disabled={saving}
-                className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 transition"
+                className="px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] transition"
               >
                 Cancel
               </button>
@@ -708,7 +708,7 @@ const CreateTrainingSessionModal = ({
                   loadingData ||
                   !form.assignment
                 }
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#ff6500] hover:bg-[#ff8133] text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving && (
                   <Loader2

@@ -2,9 +2,15 @@
 import {
   ArrowDown,
   ArrowRight,
+  Calculator,
+  CalendarDays,
+  Clock,
+  Crown,
   Dumbbell,
   Check,
+  Image,
   Sparkles,
+  Timer,
 } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
@@ -80,15 +86,20 @@ const Home = () => {
        {/* =====================================================
     HERO BACKGROUND VIDEO
 ===================================================== */}
-{/* HERO BACKGROUND VIDEO CONTAINER */}
+{/* HERO BACKGROUND CONTAINER (lightweight poster on mobile, video on desktop) */}
 <div className="absolute inset-0 overflow-hidden bg-[#080808]">
+  <img
+    src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80"
+    alt="Dynamics Gym training floor"
+    className="h-full w-full object-cover object-center md:hidden"
+  />
   <video
-    className="h-full w-full object-cover object-center"
+    className="hidden h-full w-full object-cover object-center md:block"
     autoPlay
     muted
     loop
     playsInline
-    preload="auto"
+    preload="metadata"
     poster="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=2200&q=90"
   >
     <source src="/videos/gym-hero.mp4" type="video/mp4" />
@@ -207,6 +218,69 @@ const Home = () => {
 
           <div className="h-10 w-px animate-pulse bg-gradient-to-b from-[#E7AE4F] via-[#E7AE4F]/50 to-transparent" />
         </button>
+      </section>
+
+      {/* =====================================================
+          MOBILE APP QUICK-LAUNCH HUB
+      ===================================================== */}
+      <section className="relative z-10 border-y border-white/[0.06] bg-[#161920]/70 px-4 py-8 sm:px-8 lg:px-16">
+        <div className="mx-auto max-w-[1300px]">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#ff8133]">
+                Dynamics App Hub
+              </p>
+              <h2 className="mt-1 text-lg font-bold text-white sm:text-xl">
+                Everything you need to train
+              </h2>
+            </div>
+
+            {(() => {
+              const hour = new Date().getHours();
+              const isOpen = hour >= 5 && hour < 22;
+              return (
+                <span
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold ${
+                    isOpen
+                      ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
+                      : "border-zinc-500/25 bg-zinc-500/10 text-zinc-400"
+                  }`}
+                >
+                  <Clock size={12} />
+                  {isOpen ? "Open Now · 5 AM – 10 PM" : "Closed · Opens 5 AM"}
+                </span>
+              );
+            })()}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { title: "Classes", desc: "Weekly schedule", to: "/classes", icon: CalendarDays },
+              { title: "Workouts", desc: "Guided plans", to: "/workouts", icon: Dumbbell },
+              { title: "Rest Timer", desc: "Set countdown", to: "/workouts?tab=timer", icon: Timer },
+              { title: "BMI & Macros", desc: "Daily targets", to: "/workouts?tab=calculator", icon: Calculator },
+              { title: "Memberships", desc: "Plans & pricing", to: "/membership", icon: Crown },
+              { title: "Gallery", desc: "Our facility", to: "/gallery", icon: Image },
+            ].map((tile) => {
+              const Icon = tile.icon;
+              return (
+                <Link
+                  key={tile.title}
+                  to={tile.to}
+                  className="group flex flex-col justify-between rounded-2xl border border-white/[0.06] bg-[#1d2027] p-4 transition active:scale-[0.98] hover:border-[#ff6500]/40 hover:bg-[#22262e]"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff6500]/12 text-[#ff8133] transition group-hover:bg-[#ff6500] group-hover:text-white">
+                    <Icon size={18} />
+                  </div>
+                  <div className="mt-4">
+                    <p className="text-sm font-bold text-white">{tile.title}</p>
+                    <p className="mt-0.5 text-[11px] text-zinc-500">{tile.desc}</p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
       </section>
 
       {/* =====================================================

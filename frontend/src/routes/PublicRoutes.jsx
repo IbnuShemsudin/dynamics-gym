@@ -1,139 +1,59 @@
-import {
-  Navigate,
-  Outlet,
-  useLocation,
-} from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
+import PublicBottomNav from "../components/public/PublicBottomNav";
+
+const HIDE_BOTTOM_NAV_PATHS = [
+  "/login",
+  "/register",
+  "/checkout",
+  "/payment",
+];
 
 const PublicRoute = () => {
-  const {
-    user,
-    loading,
-  } = useAuth();
-
-  const location =
-    useLocation();
-
-  /*
-  |--------------------------------------------------------------------------
-  | WAIT FOR AUTH CHECK
-  |--------------------------------------------------------------------------
-  */
+  const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
-      <div className="public-theme flex min-h-screen items-center justify-center bg-[#080808]">
-
+      <div className="public-theme flex min-h-screen items-center justify-center bg-[#111318]">
         <div className="text-center">
-
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-white/10 border-t-[#E7AE4F]" />
-
-          <p className="mt-4 text-sm text-white/40">
-            Loading Dynamics...
-          </p>
-
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-white/10 border-t-[#ff6500]" />
+          <p className="mt-4 text-sm text-white/40">Loading Dynamics...</p>
         </div>
-
       </div>
     );
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | ONLY LOGIN AND REGISTER ARE AUTH-ONLY
-  |--------------------------------------------------------------------------
-  */
+  const authOnlyRoutes = ["/login", "/register"];
+  const isAuthOnlyRoute = authOnlyRoutes.includes(location.pathname);
 
-  const authOnlyRoutes = [
-    "/login",
-    "/register",
-  ];
+  if (user && isAuthOnlyRoute) {
+    const role = user?.role?.toLowerCase();
 
-  const isAuthOnlyRoute =
-    authOnlyRoutes.includes(
-      location.pathname
-    );
-
-  /*
-  |--------------------------------------------------------------------------
-  | LOGGED-IN USER VISITS LOGIN / REGISTER
-  |--------------------------------------------------------------------------
-  */
-
-  if (
-    user &&
-    isAuthOnlyRoute
-  ) {
-    const role =
-      user?.role?.toLowerCase();
-
-    /*
-    |--------------------------------------------------------------------------
-    | ADMIN / STAFF
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      role === "admin" ||
-      role === "manager" ||
-      role === "receptionist"
-    ) {
-      return (
-        <Navigate
-          to="/dashboard"
-          replace
-        />
-      );
+    if (["admin", "manager", "receptionist"].includes(role)) {
+      return <Navigate to="/dashboard" replace />;
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | MEMBER
-    |--------------------------------------------------------------------------
-    */
-
-    if (role === "member") {
-      return (
-        <Navigate
-          to="/"
-          replace
-        />
-      );
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | TRAINER
-    |--------------------------------------------------------------------------
-    */
-
-    if (role === "trainer") {
-      return (
-        <Navigate
-          to="/"
-          replace
-        />
-      );
+    if (role === "member" || role === "trainer") {
+      return <Navigate to="/" replace />;
     }
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | PUBLIC PAGE
-  |--------------------------------------------------------------------------
-  |
-  | IMPORTANT:
-  |
-  | Logged-in members are still allowed
-  | to visit the public website.
-  |
-  |--------------------------------------------------------------------------
-  */
+  const showBottomNav = !HIDE_BOTTOM_NAV_PATHS.some((path) =>
+    location.pathname.startsWith(path)
+  );
 
   return (
-    <div className="public-theme">
+    <div
+      className={`public-theme ${
+        showBottomNav
+          ? "pb-[calc(64px+env(safe-area-inset-bottom,0px))] lg:pb-0"
+          : ""
+      }`}
+    >
       <Outlet />
+      {showBottomNav && <PublicBottomNav />}
     </div>
   );
 };

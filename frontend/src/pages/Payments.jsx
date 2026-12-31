@@ -13,7 +13,6 @@ import {
   AlertCircle,
   Filter,
   ChevronRight,
-  UserRound,
 } from "lucide-react";
 
 import { getPayments } from "../api/paymentApi";
@@ -41,10 +40,6 @@ const Payments = () => {
   // Load payments
   // -----------------------------------------
 
-  useEffect(() => {
-    loadPayments();
-  }, []);
-
   const loadPayments = async (isRefresh = false) => {
     try {
       if (isRefresh) {
@@ -57,11 +52,6 @@ const Payments = () => {
 
       const response = await getPayments();
 
-      console.log(
-        "PAYMENTS RESPONSE:",
-        response
-      );
-
       const data =
         response?.data?.payments ||
         response?.payments ||
@@ -73,11 +63,6 @@ const Payments = () => {
           : []
       );
     } catch (err) {
-      console.error(
-        "PAYMENTS ERROR:",
-        err
-      );
-
       setError(
         err?.response?.data?.message ||
           err?.message ||
@@ -88,6 +73,10 @@ const Payments = () => {
       setRefreshing(false);
     }
   };
+
+  useEffect(() => {
+    loadPayments();
+  }, []);
 
   // -----------------------------------------
   // Filter payments
@@ -928,7 +917,7 @@ const MethodBadge = ({
       "bg-orange-500/10 text-orange-400",
 
     cbe_birr:
-      "bg-cyan-500/10 text-cyan-400",
+      "bg-[#ff6500]/10 text-[#ff8133]",
 
     card:
       "bg-purple-500/10 text-purple-400",

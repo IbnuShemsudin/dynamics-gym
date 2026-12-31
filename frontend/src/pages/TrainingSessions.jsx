@@ -186,7 +186,7 @@ const TrainingSessions = () => {
   const getStatusClasses = (status) => {
     switch (status) {
       case "scheduled":
-        return "bg-cyan-400/10 text-cyan-400 border-cyan-400/20";
+        return "bg-[#ff6500]/10 text-[#ff6500] border-[#ff6500]/20";
 
       case "confirmed":
         return "bg-blue-400/10 text-blue-400 border-blue-400/20";
@@ -201,7 +201,7 @@ const TrainingSessions = () => {
         return "bg-amber-400/10 text-amber-400 border-amber-400/20";
 
       default:
-        return "bg-slate-400/10 text-slate-400 border-slate-400/20";
+        return "bg-zinc-400/10 text-zinc-400 border-zinc-500/20";
     }
   };
 
@@ -413,11 +413,11 @@ const TrainingSessions = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <div className="min-h-[calc(100vh-76px)] bg-[#111318] text-white flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-4 border-slate-700 border-t-cyan-400 rounded-full animate-spin" />
+          <div className="w-10 h-10 border-4 border-white/[0.10] border-t-[#ff6500] rounded-full animate-spin" />
 
-          <p className="text-slate-400">
+          <p className="text-zinc-400">
             Loading training sessions...
           </p>
         </div>
@@ -431,8 +431,8 @@ const TrainingSessions = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-slate-900 border border-red-500/20 rounded-2xl p-8 text-center">
+      <div className="min-h-[calc(100vh-76px)] bg-[#111318] text-white flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-[#1d2027] border border-red-500/20 rounded-2xl p-8 text-center">
 
           <div className="w-14 h-14 mx-auto mb-4 rounded-full bg-red-500/10 flex items-center justify-center">
             <Dumbbell className="text-red-400" />
@@ -442,13 +442,13 @@ const TrainingSessions = () => {
             Training sessions unavailable
           </h2>
 
-          <p className="text-slate-400 mb-6">
+          <p className="text-zinc-400 mb-6">
             {error}
           </p>
 
           <button
             onClick={loadSessions}
-            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#ff6500] hover:bg-[#ff8133] text-white font-semibold transition"
           >
             <RefreshCw size={18} />
             Try Again
@@ -464,7 +464,7 @@ const TrainingSessions = () => {
   // -----------------------------------------
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-4 sm:p-6 lg:p-8">
+    <div className="min-h-[calc(100vh-76px)] bg-[#111318] text-white p-4 sm:p-6 lg:p-8">
 
       {/* --------------------------------- */}
       {/* Header */}
@@ -476,14 +476,14 @@ const TrainingSessions = () => {
 
           <div className="flex items-center gap-3 mb-2">
 
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#ff6500]/10 border border-[#ff6500]/20 flex items-center justify-center">
               <CalendarDays
                 size={20}
-                className="text-cyan-400"
+                className="text-[#ff6500]"
               />
             </div>
 
-            <span className="text-sm font-medium text-cyan-400">
+            <span className="text-sm font-medium text-[#ff6500]">
               DYNAMICS GYM
             </span>
 
@@ -493,7 +493,7 @@ const TrainingSessions = () => {
             Training Sessions
           </h1>
 
-          <p className="text-slate-400 mt-1">
+          <p className="text-zinc-400 mt-1">
             Schedule and manage personal training sessions.
           </p>
 
@@ -503,7 +503,7 @@ const TrainingSessions = () => {
 
           <button
             onClick={loadSessions}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-cyan-400/30 hover:bg-slate-800 transition text-sm"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1d2027] border border-white/[0.06] hover:border-[#ff6500]/30 hover:bg-white/[0.06] transition text-sm"
           >
             <RefreshCw size={16} />
             Refresh
@@ -513,7 +513,7 @@ const TrainingSessions = () => {
             onClick={() =>
               setShowCreateModal(true)
             }
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#ff6500] hover:bg-[#ff8133] text-white font-semibold transition"
           >
             <Plus size={18} />
             Schedule Session
@@ -529,8 +529,8 @@ const TrainingSessions = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 mb-6">
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <p className="text-sm text-slate-400">
+        <div className="bg-[#1d2027] border border-white/[0.06] rounded-2xl p-5">
+          <p className="text-sm text-zinc-400">
             Total
           </p>
 
@@ -539,18 +539,18 @@ const TrainingSessions = () => {
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <p className="text-sm text-slate-400">
+        <div className="bg-[#1d2027] border border-white/[0.06] rounded-2xl p-5">
+          <p className="text-sm text-zinc-400">
             Scheduled
           </p>
 
-          <p className="text-2xl font-bold mt-2 text-cyan-400">
+          <p className="text-2xl font-bold mt-2 text-[#ff6500]">
             {statistics.scheduled}
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <p className="text-sm text-slate-400">
+        <div className="bg-[#1d2027] border border-white/[0.06] rounded-2xl p-5">
+          <p className="text-sm text-zinc-400">
             Confirmed
           </p>
 
@@ -559,8 +559,8 @@ const TrainingSessions = () => {
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <p className="text-sm text-slate-400">
+        <div className="bg-[#1d2027] border border-white/[0.06] rounded-2xl p-5">
+          <p className="text-sm text-zinc-400">
             Completed
           </p>
 
@@ -569,8 +569,8 @@ const TrainingSessions = () => {
           </p>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <p className="text-sm text-slate-400">
+        <div className="bg-[#1d2027] border border-white/[0.06] rounded-2xl p-5">
+          <p className="text-sm text-zinc-400">
             Cancelled
           </p>
 
@@ -585,7 +585,7 @@ const TrainingSessions = () => {
       {/* Filters */}
       {/* --------------------------------- */}
 
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 mb-6">
+      <div className="bg-[#1d2027] border border-white/[0.06] rounded-2xl p-4 mb-6">
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
 
@@ -593,7 +593,7 @@ const TrainingSessions = () => {
 
             <Search
               size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
             />
 
             <input
@@ -602,7 +602,7 @@ const TrainingSessions = () => {
                 setSearch(e.target.value)
               }
               placeholder="Search member, trainer or session..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm outline-none focus:border-cyan-400/50 transition"
+              className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl pl-10 pr-4 py-3 text-sm outline-none focus:border-[#ff6500]/50 transition"
             />
 
           </div>
@@ -614,7 +614,7 @@ const TrainingSessions = () => {
                 e.target.value
               )
             }
-            className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-cyan-400/50"
+            className="bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-[#ff6500]/50"
           >
             <option value="all">
               All Status
@@ -645,7 +645,7 @@ const TrainingSessions = () => {
 
             <CalendarDays
               size={17}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500"
             />
 
             <input
@@ -656,7 +656,7 @@ const TrainingSessions = () => {
                   e.target.value
                 )
               }
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white outline-none focus:border-cyan-400/50"
+              className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl pl-10 pr-4 py-3 text-sm text-white outline-none focus:border-[#ff6500]/50"
             />
 
           </div>
@@ -671,12 +671,12 @@ const TrainingSessions = () => {
 
       {filteredSessions.length === 0 ? (
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center">
+        <div className="bg-[#1d2027] border border-white/[0.06] rounded-2xl p-12 text-center">
 
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-800 flex items-center justify-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white/[0.06] flex items-center justify-center">
             <CalendarDays
               size={28}
-              className="text-slate-500"
+              className="text-zinc-500"
             />
           </div>
 
@@ -684,7 +684,7 @@ const TrainingSessions = () => {
             No training sessions found
           </h2>
 
-          <p className="text-slate-500 mt-2">
+          <p className="text-zinc-500 mt-2">
             Try changing your filters or schedule a new session.
           </p>
 
@@ -710,7 +710,7 @@ const TrainingSessions = () => {
               return (
                 <div
                   key={session._id}
-                  className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-cyan-400/20 transition"
+                  className="bg-[#1d2027] border border-white/[0.06] rounded-2xl overflow-hidden hover:border-[#ff6500]/20 transition"
                 >
 
                   {/* Card */}
@@ -721,9 +721,9 @@ const TrainingSessions = () => {
 
                       <div className="flex items-center gap-3 min-w-0">
 
-                        <div className="w-12 h-12 rounded-xl bg-cyan-400/10 border border-cyan-400/20 flex items-center justify-center shrink-0">
+                        <div className="w-12 h-12 rounded-xl bg-[#ff6500]/10 border border-[#ff6500]/20 flex items-center justify-center shrink-0">
 
-                          <span className="text-cyan-400 font-bold">
+                          <span className="text-[#ff6500] font-bold">
                             {getInitials(
                               memberName
                             )}
@@ -740,7 +740,7 @@ const TrainingSessions = () => {
                               )}
                           </h3>
 
-                          <p className="text-xs text-slate-500 mt-1 truncate">
+                          <p className="text-xs text-zinc-500 mt-1 truncate">
                             {memberName}
                           </p>
 
@@ -762,7 +762,7 @@ const TrainingSessions = () => {
                                 : session._id
                             )
                           }
-                          className="p-2 rounded-lg hover:bg-slate-800 text-slate-500 hover:text-white transition disabled:opacity-40"
+                          className="p-2 rounded-lg hover:bg-white/[0.06] text-zinc-500 hover:text-white transition disabled:opacity-40"
                         >
                           <MoreVertical
                             size={18}
@@ -772,7 +772,7 @@ const TrainingSessions = () => {
                         {showMenu ===
                           session._id && (
 
-                          <div className="absolute right-0 top-10 z-30 w-52 bg-slate-950 border border-slate-800 rounded-xl shadow-xl overflow-hidden">
+                          <div className="absolute right-0 top-10 z-30 w-52 bg-[#15171c] border border-white/[0.06] rounded-xl shadow-xl overflow-hidden">
 
                             {/* View */}
 
@@ -782,7 +782,7 @@ const TrainingSessions = () => {
                                   session
                                 )
                               }
-                              className="w-full px-4 py-3 flex items-center gap-3 text-sm hover:bg-slate-800 transition"
+                              className="w-full px-4 py-3 flex items-center gap-3 text-sm hover:bg-white/[0.06] transition"
                             >
                               <Eye size={16} />
                               View Details
@@ -801,7 +801,7 @@ const TrainingSessions = () => {
                                     session
                                   )
                                 }
-                                className="w-full px-4 py-3 flex items-center gap-3 text-sm hover:bg-slate-800 transition"
+                                className="w-full px-4 py-3 flex items-center gap-3 text-sm hover:bg-white/[0.06] transition"
                               >
                                 <CalendarDays
                                   size={16}
@@ -876,7 +876,7 @@ const TrainingSessions = () => {
                         )}
                       </span>
 
-                      <span className="px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 text-xs">
+                      <span className="px-2.5 py-1 rounded-lg border border-white/[0.10] bg-white/[0.06] text-zinc-300 text-xs">
                         {formatSessionType(
                           session.sessionType
                         )}
@@ -892,14 +892,14 @@ const TrainingSessions = () => {
 
                         <User
                           size={17}
-                          className="text-cyan-400"
+                          className="text-[#ff6500]"
                         />
 
                       </div>
 
                       <div>
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-zinc-500">
                           Member
                         </p>
 
@@ -917,12 +917,12 @@ const TrainingSessions = () => {
 
                       <Dumbbell
                         size={17}
-                        className="text-cyan-400"
+                        className="text-[#ff6500]"
                       />
 
                       <div>
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-zinc-500">
                           Trainer
                         </p>
 
@@ -940,12 +940,12 @@ const TrainingSessions = () => {
 
                       <CalendarDays
                         size={17}
-                        className="text-cyan-400"
+                        className="text-[#ff6500]"
                       />
 
                       <div>
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-zinc-500">
                           Date
                         </p>
 
@@ -965,12 +965,12 @@ const TrainingSessions = () => {
 
                       <Clock
                         size={17}
-                        className="text-cyan-400"
+                        className="text-[#ff6500]"
                       />
 
                       <div>
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-zinc-500">
                           Time
                         </p>
 
@@ -987,9 +987,9 @@ const TrainingSessions = () => {
 
                   {/* Footer */}
 
-                  <div className="border-t border-slate-800 px-5 py-4 flex items-center justify-between">
+                  <div className="border-t border-white/[0.06] px-5 py-4 flex items-center justify-between">
 
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-zinc-500">
                       {session.durationMinutes ||
                         60}{" "}
                       minutes
@@ -1001,7 +1001,7 @@ const TrainingSessions = () => {
                           session
                         )
                       }
-                      className="text-sm text-cyan-400 hover:text-cyan-300 font-medium"
+                      className="text-sm text-[#ff6500] hover:text-[#ff8133] font-medium"
                     >
                       View details
                     </button>

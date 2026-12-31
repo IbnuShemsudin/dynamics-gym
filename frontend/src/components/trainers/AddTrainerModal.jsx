@@ -238,10 +238,10 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
   // -----------------------------------------
 
   const inputClass =
-    "w-full rounded-xl bg-slate-950 border border-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-600 outline-none transition focus:border-cyan-400/50 focus:ring-2 focus:ring-cyan-400/10";
+    "w-full rounded-xl bg-[#15171c] border border-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-zinc-600 outline-none transition focus:border-[#ff6500]/50 focus:ring-2 focus:ring-[#ff6500]/10";
 
   const labelClass =
-    "block text-sm font-medium text-slate-300 mb-2";
+    "block text-sm font-medium text-zinc-300 mb-2";
 
   return (
     <div
@@ -252,19 +252,19 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
         }
       }}
     >
-      <div className="w-full max-w-4xl max-h-[95vh] overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl">
+      <div className="w-full max-w-4xl max-h-[95vh] overflow-hidden rounded-2xl bg-[#1d2027] border border-white/[0.06] shadow-2xl">
 
         {/* ---------------------------------
             Header
         ---------------------------------- */}
 
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-800">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.06]">
           <div className="flex items-center gap-4">
 
-            <div className="w-11 h-11 rounded-xl bg-cyan-400/10 border border-cyan-400/20 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-[#ff6500]/10 border border-[#ff6500]/20 flex items-center justify-center">
               <UserPlus
                 size={21}
-                className="text-cyan-400"
+                className="text-[#ff6500]"
               />
             </div>
 
@@ -273,7 +273,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
                 Add Trainer
               </h2>
 
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-zinc-500 mt-1">
                 Create a new trainer account
               </p>
             </div>
@@ -284,7 +284,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition"
+            className="w-9 h-9 rounded-lg flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition"
           >
             <X size={20} />
           </button>
@@ -318,7 +318,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
               <div className="flex items-center gap-2 mb-5">
                 <User
                   size={18}
-                  className="text-cyan-400"
+                  className="text-[#ff6500]"
                 />
 
                 <h3 className="font-semibold text-white">
@@ -440,7 +440,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
                     disabled={loading}
                   />
 
-                  <p className="text-xs text-slate-600 mt-2">
+                  <p className="text-xs text-zinc-600 mt-2">
                     The trainer can use this password
                     to sign in to their account.
                   </p>
@@ -457,7 +457,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
               <div className="flex items-center gap-2 mb-5">
                 <Dumbbell
                   size={18}
-                  className="text-cyan-400"
+                  className="text-[#ff6500]"
                 />
 
                 <h3 className="font-semibold text-white">
@@ -507,7 +507,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
                       disabled={loading}
                     />
 
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-500">
+                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-zinc-500">
                       years
                     </span>
                   </div>
@@ -531,7 +531,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
                     disabled={loading}
                   />
 
-                  <div className="text-right text-xs text-slate-600 mt-1">
+                  <div className="text-right text-xs text-zinc-600 mt-1">
                     {formData.bio.length}/2000
                   </div>
                 </div>
@@ -549,7 +549,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
                 <div className="flex items-center gap-2">
                   <Award
                     size={18}
-                    className="text-cyan-400"
+                    className="text-[#ff6500]"
                   />
 
                   <h3 className="font-semibold text-white">
@@ -561,7 +561,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
                   type="button"
                   onClick={addCertification}
                   disabled={loading}
-                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-cyan-400/10 border border-cyan-400/20 text-cyan-400 text-sm hover:bg-cyan-400/15 transition"
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#ff6500]/10 border border-[#ff6500]/20 text-[#ff6500] text-sm hover:bg-[#ff8133]/15 transition"
                 >
                   <Plus size={15} />
                   Add
@@ -623,7 +623,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
               <div className="flex items-center gap-2 mb-5">
                 <Briefcase
                   size={18}
-                  className="text-cyan-400"
+                  className="text-[#ff6500]"
                 />
 
                 <h3 className="font-semibold text-white">
@@ -727,7 +727,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
               <div className="flex items-center gap-2 mb-5">
                 <FileText
                   size={18}
-                  className="text-cyan-400"
+                  className="text-[#ff6500]"
                 />
 
                 <h3 className="font-semibold text-white">
@@ -746,7 +746,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
                 disabled={loading}
               />
 
-              <div className="text-right text-xs text-slate-600 mt-1">
+              <div className="text-right text-xs text-zinc-600 mt-1">
                 {formData.notes.length}/2000
               </div>
             </section>
@@ -757,13 +757,13 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
               Footer
           ---------------------------------- */}
 
-          <div className="sticky bottom-0 flex items-center justify-end gap-3 px-6 py-4 bg-slate-900/95 backdrop-blur border-t border-slate-800">
+          <div className="sticky bottom-0 flex items-center justify-end gap-3 px-6 py-4 bg-[#1d2027]/95 backdrop-blur border-t border-white/[0.06]">
 
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white transition"
+              className="px-5 py-2.5 rounded-xl border border-white/[0.10] text-zinc-300 hover:bg-white/[0.06] hover:text-white transition"
             >
               Cancel
             </button>
@@ -771,7 +771,7 @@ const AddTrainerModal = ({ isOpen, onClose, onSuccess }) => {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-semibold hover:bg-cyan-300 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#ff6500] text-white font-semibold hover:bg-[#ff8133] transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <>

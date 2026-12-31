@@ -74,10 +74,6 @@ const NewSubscription = () => {
   // Load members + plans
   // -----------------------------------------
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
   const loadData = async () => {
     try {
       setLoading(true);
@@ -90,16 +86,6 @@ const NewSubscription = () => {
         getMembers(),
         getMembershipPlans(),
       ]);
-
-      console.log(
-        "MEMBERS RESPONSE:",
-        membersResponse
-      );
-
-      console.log(
-        "PLANS RESPONSE:",
-        plansResponse
-      );
 
       const memberData =
         membersResponse?.data?.members ||
@@ -124,11 +110,6 @@ const NewSubscription = () => {
       );
 
     } catch (err) {
-      console.error(
-        "NEW SUBSCRIPTION LOAD ERROR:",
-        err
-      );
-
       setError(
         err?.response?.data?.message ||
           "Unable to load members and membership plans."
@@ -137,6 +118,10 @@ const NewSubscription = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   // -----------------------------------------
   // Selected member

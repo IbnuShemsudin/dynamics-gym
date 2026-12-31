@@ -228,7 +228,6 @@ export const register = async (req, res) => {
 
       data: {
         accessToken,
-        refreshToken,
 
         user: {
           id: user._id,

@@ -7,59 +7,38 @@ import {
   useState,
 } from "react";
 
-import { getMe } from "../api/authApi";
+import { getMe, logoutRequest } from "../api/authApi";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [member, setMember] = useState(null);
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const loadingUserRef = useRef(false);
 
-  /*
-  |--------------------------------------------------------------------------
-  | LOAD CURRENT USER
-  |--------------------------------------------------------------------------
-  */
+  const clearAuthStorage = useCallback(() => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("user");
+    localStorage.removeItem("member");
+    localStorage.removeItem("memberId");
+  }, []);
 
   const loadUser = useCallback(async () => {
     const accessToken = localStorage.getItem("accessToken");
-
-    console.log(
-      "ACCESS TOKEN EXISTS:",
-      Boolean(accessToken)
-    );
-
-    /*
-    |--------------------------------------------------------------------------
-    | NO TOKEN
-    |--------------------------------------------------------------------------
-    */
 
     if (!accessToken) {
       setUser(null);
       setMember(null);
       setError(null);
       setLoading(false);
-
       return null;
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | PREVENT DUPLICATE REQUESTS
-    |--------------------------------------------------------------------------
-    */
-
     if (loadingUserRef.current) {
-      console.log(
-        "AUTH CHECK ALREADY RUNNING..."
-      );
-
       return null;
     }
 
@@ -69,69 +48,20 @@ export const AuthProvider = ({ children }) => {
       setLoading(true);
       setError(null);
 
-      console.log("CALLING /auth/me...");
-
       const response = await getMe();
-
-      console.log(
-        "FULL /ME RESPONSE:",
-        JSON.stringify(response, null, 2)
-      );
-
-      /*
-      |--------------------------------------------------------------------------
-      | CHECK RESPONSE
-      |--------------------------------------------------------------------------
-      */
 
       if (!response?.success) {
         throw new Error(
-          response?.message ||
-            "Authentication failed."
+          response?.message || "Authentication failed."
         );
       }
 
-      /*
-      |--------------------------------------------------------------------------
-      | SUPPORT MULTIPLE BACKEND RESPONSE FORMATS
-      |--------------------------------------------------------------------------
-      |
-      | Possible:
-      |
-      | {
-      |   success: true,
-      |   data: {
-      |     user: {...},
-      |     member: {...}
-      |   }
-      | }
-      |
-      | OR:
-      |
-      | {
-      |   success: true,
-      |   data: {
-      |     user: {...}
-      |   }
-      | }
-      |
-      | OR:
-      |
-      | {
-      |   success: true,
-      |   data: {...user}
-      | }
-      |
-      */
-
       const responseData = response?.data || {};
-
       const currentUser =
         responseData?.user ||
         responseData?.data?.user ||
         responseData ||
         null;
-
       const currentMember =
         responseData?.member ||
         responseData?.data?.member ||
@@ -143,94 +73,28 @@ export const AuthProvider = ({ children }) => {
         );
       }
 
-      console.log(
-        "AUTHENTICATED USER:",
-        currentUser
-      );
-
-      console.log(
-        "AUTHENTICATED MEMBER:",
-        currentMember
-      );
-
-      console.log(
-        "USER ROLE:",
-        currentUser?.role
-      );
-
-      /*
-      |--------------------------------------------------------------------------
-      | SAVE USER
-      |--------------------------------------------------------------------------
-      */
-
       setUser(currentUser);
-
-      localStorage.setItem(
-        "user",
-        JSON.stringify(currentUser)
-      );
-
-      /*
-      |--------------------------------------------------------------------------
-      | SAVE MEMBER
-      |--------------------------------------------------------------------------
-      */
+      localStorage.setItem("user", JSON.stringify(currentUser));
 
       if (currentMember) {
         setMember(currentMember);
+        localStorage.setItem("member", JSON.stringify(currentMember));
 
-        localStorage.setItem(
-          "member",
-          JSON.stringify(currentMember)
-        );
+        const resolvedMemberId =
+          currentMember?._id || currentMember?.id || null;
 
-        const memberId =
-          currentMember?._id ||
-          currentMember?.id ||
-          null;
-
-        if (memberId) {
-          localStorage.setItem(
-            "memberId",
-            memberId
-          );
+        if (resolvedMemberId) {
+          localStorage.setItem("memberId", resolvedMemberId);
         }
       }
 
       setError(null);
-
       return currentUser;
     } catch (err) {
-      console.error(
-        "ME REQUEST ERROR:",
-        err
-      );
+      const status = err?.response?.status;
 
-      console.error(
-        "ME SERVER RESPONSE:",
-        err?.response?.data
-      );
-
-      const status =
-        err?.response?.status;
-
-      /*
-      |--------------------------------------------------------------------------
-      | INVALID TOKEN
-      |--------------------------------------------------------------------------
-      */
-
-      if (
-        status === 401 ||
-        status === 403
-      ) {
-        console.log(
-          "AUTH TOKEN INVALID. CLEARING SESSION..."
-        );
-
+      if (status === 401 || status === 403) {
         clearAuthStorage();
-
         setUser(null);
         setMember(null);
       }
@@ -246,44 +110,11 @@ export const AuthProvider = ({ children }) => {
       loadingUserRef.current = false;
       setLoading(false);
     }
-  }, []);
-
-  /*
-  |--------------------------------------------------------------------------
-  | INITIAL AUTH CHECK
-  |--------------------------------------------------------------------------
-  */
+  }, [clearAuthStorage]);
 
   useEffect(() => {
     loadUser();
   }, [loadUser]);
-
-  /*
-  |--------------------------------------------------------------------------
-  | CLEAR AUTH STORAGE
-  |--------------------------------------------------------------------------
-  */
-
-  const clearAuthStorage = useCallback(() => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-    localStorage.removeItem("member");
-    localStorage.removeItem("memberId");
-  }, []);
-
-  /*
-  |--------------------------------------------------------------------------
-  | SET AUTH SESSION
-  |--------------------------------------------------------------------------
-  |
-  | Used after:
-  |
-  | - Login
-  | - Registration
-  | - Token refresh
-  |
-  */
 
   const setAuthSession = useCallback(
     ({
@@ -293,71 +124,23 @@ export const AuthProvider = ({ children }) => {
       member: loggedInMember,
       memberId,
     } = {}) => {
-      console.log(
-        "SETTING AUTH SESSION..."
-      );
-
-      /*
-      |--------------------------------------------------------------------------
-      | ACCESS TOKEN
-      |--------------------------------------------------------------------------
-      */
-
       if (accessToken) {
-        localStorage.setItem(
-          "accessToken",
-          accessToken
-        );
+        localStorage.setItem("accessToken", accessToken);
       }
-
-      /*
-      |--------------------------------------------------------------------------
-      | REFRESH TOKEN
-      |--------------------------------------------------------------------------
-      */
 
       if (refreshToken) {
-        localStorage.setItem(
-          "refreshToken",
-          refreshToken
-        );
+        localStorage.setItem("refreshToken", refreshToken);
       }
 
-      /*
-      |--------------------------------------------------------------------------
-      | USER
-      |--------------------------------------------------------------------------
-      */
-
       if (loggedInUser) {
-        localStorage.setItem(
-          "user",
-          JSON.stringify(loggedInUser)
-        );
-
+        localStorage.setItem("user", JSON.stringify(loggedInUser));
         setUser(loggedInUser);
       }
 
-      /*
-      |--------------------------------------------------------------------------
-      | MEMBER
-      |--------------------------------------------------------------------------
-      */
-
       if (loggedInMember) {
-        localStorage.setItem(
-          "member",
-          JSON.stringify(loggedInMember)
-        );
-
+        localStorage.setItem("member", JSON.stringify(loggedInMember));
         setMember(loggedInMember);
       }
-
-      /*
-      |--------------------------------------------------------------------------
-      | MEMBER ID
-      |--------------------------------------------------------------------------
-      */
 
       const resolvedMemberId =
         memberId ||
@@ -366,165 +149,77 @@ export const AuthProvider = ({ children }) => {
         null;
 
       if (resolvedMemberId) {
-        localStorage.setItem(
-          "memberId",
-          resolvedMemberId
-        );
+        localStorage.setItem("memberId", resolvedMemberId);
       }
 
       setError(null);
-
-      console.log(
-        "AUTH SESSION READY."
-      );
 
       return {
         user: loggedInUser || null,
         member: loggedInMember || null,
         memberId: resolvedMemberId,
         accessToken:
-          accessToken ||
-          localStorage.getItem(
-            "accessToken"
-          ),
+          accessToken || localStorage.getItem("accessToken"),
       };
     },
     []
   );
 
-  /*
-  |--------------------------------------------------------------------------
-  | SET MEMBER SESSION
-  |--------------------------------------------------------------------------
-  |
-  | Useful if membership selection updates
-  | the member object after payment.
-  |
-  */
+  const setMemberSession = useCallback((memberData) => {
+    if (!memberData) {
+      return;
+    }
 
-  const setMemberSession = useCallback(
-    (memberData) => {
-      if (!memberData) {
-        return;
+    setMember(memberData);
+    localStorage.setItem("member", JSON.stringify(memberData));
+
+    const resolvedMemberId =
+      memberData?._id || memberData?.id || null;
+
+    if (resolvedMemberId) {
+      localStorage.setItem("memberId", resolvedMemberId);
+    }
+  }, []);
+
+  const logout = useCallback(async () => {
+    try {
+      if (localStorage.getItem("accessToken")) {
+        await logoutRequest();
       }
-
-      setMember(memberData);
-
-      localStorage.setItem(
-        "member",
-        JSON.stringify(memberData)
-      );
-
-      const memberId =
-        memberData?._id ||
-        memberData?.id ||
-        null;
-
-      if (memberId) {
-        localStorage.setItem(
-          "memberId",
-          memberId
-        );
-      }
-    },
-    []
-  );
-
-  /*
-  |--------------------------------------------------------------------------
-  | LOGOUT
-  |--------------------------------------------------------------------------
-  */
-
-  const logout = useCallback(() => {
-    console.log("LOGGING OUT...");
-
-    clearAuthStorage();
-
-    setUser(null);
-    setMember(null);
-    setError(null);
+    } catch {
+      // Clear local session even if the server request fails.
+    } finally {
+      clearAuthStorage();
+      setUser(null);
+      setMember(null);
+      setError(null);
+    }
   }, [clearAuthStorage]);
 
-  /*
-  |--------------------------------------------------------------------------
-  | AUTH STATE
-  |--------------------------------------------------------------------------
-  */
-
   const isAuthenticated = Boolean(user);
-
   const role = user?.role || null;
-
   const memberId =
     member?._id ||
     member?.id ||
     localStorage.getItem("memberId") ||
     null;
 
-  /*
-  |--------------------------------------------------------------------------
-  | PROVIDER
-  |--------------------------------------------------------------------------
-  */
-
   return (
     <AuthContext.Provider
       value={{
-        /*
-        |--------------------------------------------------------------------------
-        | USER
-        |--------------------------------------------------------------------------
-        */
-
         user,
         setUser,
-
-        /*
-        |--------------------------------------------------------------------------
-        | MEMBER
-        |--------------------------------------------------------------------------
-        */
-
         member,
         setMember,
-
         memberId,
-
-        /*
-        |--------------------------------------------------------------------------
-        | AUTH
-        |--------------------------------------------------------------------------
-        */
-
         isAuthenticated,
-
         role,
-
         loading,
-
         error,
-
-        /*
-        |--------------------------------------------------------------------------
-        | SESSION
-        |--------------------------------------------------------------------------
-        */
-
         setAuthSession,
-
         setMemberSession,
-
-        /*
-        |--------------------------------------------------------------------------
-        | ACTIONS
-        |--------------------------------------------------------------------------
-        */
-
         logout,
-
         loadUser,
-
         refreshUser: loadUser,
       }}
     >
@@ -533,19 +228,11 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-/*
-|--------------------------------------------------------------------------
-| USE AUTH
-|--------------------------------------------------------------------------
-*/
-
 export const useAuth = () => {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error(
-      "useAuth must be used inside AuthProvider"
-    );
+    throw new Error("useAuth must be used inside AuthProvider");
   }
 
   return context;

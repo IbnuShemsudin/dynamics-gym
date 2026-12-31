@@ -278,13 +278,13 @@ const EditTrainingSessionModal = ({
         onClick={(e) =>
           e.stopPropagation()
         }
-        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl"
+        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-[#1d2027] border border-white/[0.06] rounded-3xl shadow-2xl"
       >
         {/* Header */}
 
-        <div className="sticky top-0 z-10 bg-slate-900 border-b border-slate-800 px-6 py-5 flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-[#1d2027] border-b border-white/[0.06] px-6 py-5 flex items-center justify-between">
           <div>
-            <div className="flex items-center gap-2 text-cyan-400">
+            <div className="flex items-center gap-2 text-[#ff6500]">
               <CalendarDays size={18} />
 
               <span className="text-sm font-medium">
@@ -300,7 +300,7 @@ const EditTrainingSessionModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-slate-800 transition"
+            className="p-2 rounded-xl hover:bg-white/[0.06] transition"
           >
             <X size={20} />
           </button>
@@ -324,8 +324,8 @@ const EditTrainingSessionModal = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-              <div className="bg-slate-950 rounded-xl p-4">
-                <p className="text-xs text-slate-500">
+              <div className="bg-[#15171c] rounded-xl p-4">
+                <p className="text-xs text-zinc-500">
                   Member
                 </p>
 
@@ -338,8 +338,8 @@ const EditTrainingSessionModal = ({
                 </p>
               </div>
 
-              <div className="bg-slate-950 rounded-xl p-4">
-                <p className="text-xs text-slate-500">
+              <div className="bg-[#15171c] rounded-xl p-4">
+                <p className="text-xs text-zinc-500">
                   Trainer
                 </p>
 
@@ -359,7 +359,7 @@ const EditTrainingSessionModal = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
               <div>
-                <label className="block text-sm text-slate-400 mb-2">
+                <label className="block text-sm text-zinc-400 mb-2">
                   Session Type
                 </label>
 
@@ -367,7 +367,7 @@ const EditTrainingSessionModal = ({
                   name="sessionType"
                   value={form.sessionType}
                   onChange={handleChange}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                  className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                 >
                   {sessionTypes.map(
                     (type) => (
@@ -383,7 +383,7 @@ const EditTrainingSessionModal = ({
               </div>
 
               <div>
-                <label className="block text-sm text-slate-400 mb-2">
+                <label className="block text-sm text-zinc-400 mb-2">
                   Status
                 </label>
 
@@ -391,7 +391,7 @@ const EditTrainingSessionModal = ({
                   name="status"
                   value={form.status}
                   onChange={handleChange}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                  className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                 >
                   {statuses.map(
                     (status) => (
@@ -409,7 +409,7 @@ const EditTrainingSessionModal = ({
             </div>
 
             <div>
-              <label className="block text-sm text-slate-400 mb-2">
+              <label className="block text-sm text-zinc-400 mb-2">
                 Title
               </label>
 
@@ -418,12 +418,12 @@ const EditTrainingSessionModal = ({
                 value={form.title}
                 onChange={handleChange}
                 maxLength={200}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
               />
             </div>
 
             <div>
-              <label className="block text-sm text-slate-400 mb-2">
+              <label className="block text-sm text-zinc-400 mb-2">
                 Description
               </label>
 
@@ -432,7 +432,7 @@ const EditTrainingSessionModal = ({
                 value={form.description}
                 onChange={handleChange}
                 rows={3}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-cyan-400/50"
+                className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-[#ff6500]/50"
               />
             </div>
 
@@ -442,7 +442,7 @@ const EditTrainingSessionModal = ({
               <div className="flex items-center gap-2 mb-4">
                 <Clock
                   size={17}
-                  className="text-cyan-400"
+                  className="text-[#ff6500]"
                 />
 
                 <h3 className="font-semibold">
@@ -453,7 +453,7 @@ const EditTrainingSessionModal = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
                 <div>
-                  <label className="block text-sm text-slate-400 mb-2">
+                  <label className="block text-sm text-zinc-400 mb-2">
                     Date
                   </label>
 
@@ -462,12 +462,12 @@ const EditTrainingSessionModal = ({
                     name="date"
                     value={form.date}
                     onChange={handleChange}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                    className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm text-slate-400 mb-2">
+                  <label className="block text-sm text-zinc-400 mb-2">
                     Start
                   </label>
 
@@ -476,12 +476,12 @@ const EditTrainingSessionModal = ({
                     name="startTime"
                     value={form.startTime}
                     onChange={handleChange}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                    className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm text-slate-400 mb-2">
+                  <label className="block text-sm text-zinc-400 mb-2">
                     End
                   </label>
 
@@ -490,12 +490,12 @@ const EditTrainingSessionModal = ({
                     name="endTime"
                     value={form.endTime}
                     onChange={handleChange}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                    className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm text-slate-400 mb-2">
+                  <label className="block text-sm text-zinc-400 mb-2">
                     Minutes
                   </label>
 
@@ -505,7 +505,7 @@ const EditTrainingSessionModal = ({
                     value={form.durationMinutes}
                     onChange={handleChange}
                     min="1"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-cyan-400/50"
+                    className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#ff6500]/50"
                   />
                 </div>
 
@@ -518,7 +518,7 @@ const EditTrainingSessionModal = ({
               <div className="flex items-center gap-2 mb-3">
                 <FileText
                   size={17}
-                  className="text-cyan-400"
+                  className="text-[#ff6500]"
                 />
 
                 <h3 className="font-semibold">
@@ -531,7 +531,7 @@ const EditTrainingSessionModal = ({
                 value={form.notes}
                 onChange={handleChange}
                 rows={4}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-cyan-400/50"
+                className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-[#ff6500]/50"
               />
             </div>
 
@@ -540,7 +540,7 @@ const EditTrainingSessionModal = ({
             {form.status ===
               "cancelled" && (
               <div>
-                <label className="block text-sm text-slate-400 mb-2">
+                <label className="block text-sm text-zinc-400 mb-2">
                   Cancellation Reason *
                 </label>
 
@@ -552,7 +552,7 @@ const EditTrainingSessionModal = ({
                   onChange={handleChange}
                   rows={3}
                   placeholder="Why is this session being cancelled?"
-                  className="w-full bg-slate-950 border border-red-500/20 rounded-xl px-4 py-3 text-sm outline-none focus:border-red-400/50 resize-none"
+                  className="w-full bg-[#15171c] border border-red-500/20 rounded-xl px-4 py-3 text-sm outline-none focus:border-red-400/50 resize-none"
                 />
               </div>
             )}
@@ -560,7 +560,7 @@ const EditTrainingSessionModal = ({
             {/* Feedback */}
 
             <div>
-              <label className="block text-sm text-slate-400 mb-2">
+              <label className="block text-sm text-zinc-400 mb-2">
                 Trainer Feedback
               </label>
 
@@ -572,7 +572,7 @@ const EditTrainingSessionModal = ({
                 onChange={handleChange}
                 rows={3}
                 placeholder="Trainer feedback..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-cyan-400/50"
+                className="w-full bg-[#15171c] border border-white/[0.06] rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-[#ff6500]/50"
               />
             </div>
 
@@ -580,12 +580,12 @@ const EditTrainingSessionModal = ({
 
           {/* Footer */}
 
-          <div className="sticky bottom-0 bg-slate-900 border-t border-slate-800 px-6 py-4 flex justify-end gap-3">
+          <div className="sticky bottom-0 bg-[#1d2027] border-t border-white/[0.06] px-6 py-4 flex justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 transition"
+              className="px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] transition"
             >
               Cancel
             </button>
@@ -593,7 +593,7 @@ const EditTrainingSessionModal = ({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#ff6500] hover:bg-[#ff8133] text-white font-semibold transition disabled:opacity-50"
             >
               {saving && (
                 <Loader2

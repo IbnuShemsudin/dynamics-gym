@@ -7,7 +7,6 @@ import {
 import {
   ArrowLeft,
   CalendarDays,
-  Check,
   Clock,
   CreditCard,
   FileText,
@@ -61,10 +60,6 @@ const SubscriptionDetails = () => {
   // Load subscription
   // -----------------------------------------
 
-  useEffect(() => {
-    loadSubscription();
-  }, [id]);
-
   const loadSubscription = async () => {
     try {
       setLoading(true);
@@ -72,11 +67,6 @@ const SubscriptionDetails = () => {
 
       const response =
         await getSubscription(id);
-
-      console.log(
-        "SUBSCRIPTION DETAILS:",
-        response
-      );
 
       const data =
         response?.data?.subscription;
@@ -98,11 +88,6 @@ const SubscriptionDetails = () => {
       );
 
     } catch (err) {
-      console.error(
-        "LOAD SUBSCRIPTION ERROR:",
-        err
-      );
-
       setError(
         err?.response?.data?.message ||
           err.message ||
@@ -112,6 +97,11 @@ const SubscriptionDetails = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadSubscription();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   // -----------------------------------------
   // Update auto renew
@@ -317,9 +307,6 @@ const SubscriptionDetails = () => {
 
   const isCancelled =
     status === "cancelled";
-
-  const isActive =
-    status === "active";
 
   const isExpired =
     status === "expired";

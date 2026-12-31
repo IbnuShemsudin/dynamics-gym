@@ -38,7 +38,7 @@ const TrainingSessionDetailsModal = ({
 
   const statusClasses = {
     scheduled:
-      "bg-cyan-400/10 text-cyan-400 border-cyan-400/20",
+      "bg-[#ff6500]/10 text-[#ff6500] border-[#ff6500]/20",
 
     confirmed:
       "bg-emerald-400/10 text-emerald-400 border-emerald-400/20",
@@ -95,13 +95,13 @@ const TrainingSessionDetailsModal = ({
         onClick={(e) =>
           e.stopPropagation()
         }
-        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl"
+        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-[#1d2027] border border-white/[0.06] rounded-3xl shadow-2xl"
       >
         {/* Header */}
 
-        <div className="sticky top-0 z-10 bg-slate-900 border-b border-slate-800 px-6 py-5 flex items-center justify-between">
+        <div className="sticky top-0 z-10 bg-[#1d2027] border-b border-white/[0.06] px-6 py-5 flex items-center justify-between">
           <div>
-            <p className="text-xs text-cyan-400 uppercase tracking-wider">
+            <p className="text-xs text-[#ff6500] uppercase tracking-wider">
               Training Session
             </p>
 
@@ -112,7 +112,7 @@ const TrainingSessionDetailsModal = ({
                 )}
             </h2>
 
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-sm text-zinc-500 mt-1">
               {formatSessionType(
                 session.sessionType
               )}
@@ -121,7 +121,7 @@ const TrainingSessionDetailsModal = ({
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-slate-800 transition"
+            className="p-2 rounded-xl hover:bg-white/[0.06] transition"
           >
             <X size={20} />
           </button>
@@ -137,7 +137,7 @@ const TrainingSessionDetailsModal = ({
                 statusClasses[
                   session.status
                 ] ||
-                "bg-slate-400/10 text-slate-400 border-slate-400/20"
+                "bg-zinc-400/10 text-zinc-400 border-zinc-500/20"
               }`}
             >
               {session.status?.replace(
@@ -161,13 +161,13 @@ const TrainingSessionDetailsModal = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
-            <div className="bg-slate-950 rounded-xl p-4">
+            <div className="bg-[#15171c] rounded-xl p-4">
               <CalendarDays
                 size={18}
-                className="text-cyan-400"
+                className="text-[#ff6500]"
               />
 
-              <p className="text-xs text-slate-500 mt-3">
+              <p className="text-xs text-zinc-500 mt-3">
                 Date
               </p>
 
@@ -176,13 +176,13 @@ const TrainingSessionDetailsModal = ({
               </p>
             </div>
 
-            <div className="bg-slate-950 rounded-xl p-4">
+            <div className="bg-[#15171c] rounded-xl p-4">
               <Clock
                 size={18}
-                className="text-cyan-400"
+                className="text-[#ff6500]"
               />
 
-              <p className="text-xs text-slate-500 mt-3">
+              <p className="text-xs text-zinc-500 mt-3">
                 Time
               </p>
 
@@ -192,13 +192,13 @@ const TrainingSessionDetailsModal = ({
               </p>
             </div>
 
-            <div className="bg-slate-950 rounded-xl p-4">
+            <div className="bg-[#15171c] rounded-xl p-4">
               <Clock
                 size={18}
-                className="text-cyan-400"
+                className="text-[#ff6500]"
               />
 
-              <p className="text-xs text-slate-500 mt-3">
+              <p className="text-xs text-zinc-500 mt-3">
                 Duration
               </p>
 
@@ -217,11 +217,11 @@ const TrainingSessionDetailsModal = ({
 
             {/* Member */}
 
-            <div className="bg-slate-950 rounded-2xl p-5">
+            <div className="bg-[#15171c] rounded-2xl p-5">
               <div className="flex items-center gap-2 mb-4">
                 <User
                   size={17}
-                  className="text-cyan-400"
+                  className="text-[#ff6500]"
                 />
 
                 <h3 className="font-semibold">
@@ -239,10 +239,10 @@ const TrainingSessionDetailsModal = ({
                     className="w-12 h-12 rounded-xl object-cover"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-xl bg-cyan-400/10 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-[#ff6500]/10 flex items-center justify-center">
                     <User
                       size={20}
-                      className="text-cyan-400"
+                      className="text-[#ff6500]"
                     />
                   </div>
                 )}
@@ -253,7 +253,7 @@ const TrainingSessionDetailsModal = ({
                   </p>
 
                   {member?.memberNumber && (
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-zinc-500 mt-1">
                       {member.memberNumber}
                     </p>
                   )}
@@ -261,7 +261,7 @@ const TrainingSessionDetailsModal = ({
               </div>
 
               {memberUser.email && (
-                <div className="flex items-center gap-2 text-sm text-slate-400 mt-4">
+                <div className="flex items-center gap-2 text-sm text-zinc-400 mt-4">
                   <Mail size={14} />
                   <span className="truncate">
                     {memberUser.email}
@@ -270,7 +270,7 @@ const TrainingSessionDetailsModal = ({
               )}
 
               {memberUser.phone && (
-                <div className="flex items-center gap-2 text-sm text-slate-400 mt-2">
+                <div className="flex items-center gap-2 text-sm text-zinc-400 mt-2">
                   <Phone size={14} />
                   <span>
                     {memberUser.phone}
@@ -281,11 +281,11 @@ const TrainingSessionDetailsModal = ({
 
             {/* Trainer */}
 
-            <div className="bg-slate-950 rounded-2xl p-5">
+            <div className="bg-[#15171c] rounded-2xl p-5">
               <div className="flex items-center gap-2 mb-4">
                 <Dumbbell
                   size={17}
-                  className="text-cyan-400"
+                  className="text-[#ff6500]"
                 />
 
                 <h3 className="font-semibold">
@@ -303,10 +303,10 @@ const TrainingSessionDetailsModal = ({
                     className="w-12 h-12 rounded-xl object-cover"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-xl bg-cyan-400/10 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-xl bg-[#ff6500]/10 flex items-center justify-center">
                     <Dumbbell
                       size={20}
-                      className="text-cyan-400"
+                      className="text-[#ff6500]"
                     />
                   </div>
                 )}
@@ -317,7 +317,7 @@ const TrainingSessionDetailsModal = ({
                   </p>
 
                   {trainer?.trainerNumber && (
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-zinc-500 mt-1">
                       {trainer.trainerNumber}
                     </p>
                   )}
@@ -325,7 +325,7 @@ const TrainingSessionDetailsModal = ({
               </div>
 
               {trainerUser.email && (
-                <div className="flex items-center gap-2 text-sm text-slate-400 mt-4">
+                <div className="flex items-center gap-2 text-sm text-zinc-400 mt-4">
                   <Mail size={14} />
                   <span className="truncate">
                     {trainerUser.email}
@@ -334,7 +334,7 @@ const TrainingSessionDetailsModal = ({
               )}
 
               {trainerUser.phone && (
-                <div className="flex items-center gap-2 text-sm text-slate-400 mt-2">
+                <div className="flex items-center gap-2 text-sm text-zinc-400 mt-2">
                   <Phone size={14} />
                   <span>
                     {trainerUser.phone}
@@ -352,7 +352,7 @@ const TrainingSessionDetailsModal = ({
               <div className="flex items-center gap-2 mb-2">
                 <FileText
                   size={16}
-                  className="text-cyan-400"
+                  className="text-[#ff6500]"
                 />
 
                 <p className="text-sm font-medium">
@@ -360,7 +360,7 @@ const TrainingSessionDetailsModal = ({
                 </p>
               </div>
 
-              <p className="text-sm text-slate-300 leading-6 bg-slate-950 rounded-xl p-4">
+              <p className="text-sm text-zinc-300 leading-6 bg-[#15171c] rounded-xl p-4">
                 {session.description}
               </p>
             </div>
@@ -374,7 +374,7 @@ const TrainingSessionDetailsModal = ({
                 Notes
               </p>
 
-              <p className="text-sm text-slate-300 leading-6 bg-slate-950 rounded-xl p-4">
+              <p className="text-sm text-zinc-300 leading-6 bg-[#15171c] rounded-xl p-4">
                 {session.notes}
               </p>
             </div>
@@ -388,7 +388,7 @@ const TrainingSessionDetailsModal = ({
                 Trainer Feedback
               </p>
 
-              <p className="text-sm text-slate-300 leading-6 bg-slate-950 rounded-xl p-4">
+              <p className="text-sm text-zinc-300 leading-6 bg-[#15171c] rounded-xl p-4">
                 {session.trainerFeedback}
               </p>
             </div>
@@ -415,14 +415,14 @@ const TrainingSessionDetailsModal = ({
           {/* Assignment */}
 
           {session.assignment && (
-            <div className="bg-slate-950 rounded-xl p-4">
-              <p className="text-xs text-slate-500">
+            <div className="bg-[#15171c] rounded-xl p-4">
+              <p className="text-xs text-zinc-500">
                 Trainer Assignment
               </p>
 
               <p className="text-sm mt-2">
                 Goal:{" "}
-                <span className="text-cyan-400 capitalize">
+                <span className="text-[#ff6500] capitalize">
                   {session.assignment.goal?.replace(
                     "_",
                     " "
@@ -431,7 +431,7 @@ const TrainingSessionDetailsModal = ({
               </p>
 
               {session.assignment.startDate && (
-                <p className="text-xs text-slate-500 mt-2">
+                <p className="text-xs text-zinc-500 mt-2">
                   Assignment started{" "}
                   {formatDate(
                     session.assignment.startDate
@@ -445,11 +445,11 @@ const TrainingSessionDetailsModal = ({
 
         {/* Footer */}
 
-        <div className="border-t border-slate-800 px-6 py-4 flex flex-wrap justify-end gap-3">
+        <div className="border-t border-white/[0.06] px-6 py-4 flex flex-wrap justify-end gap-3">
 
           <button
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 transition"
+            className="px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] transition"
           >
             Close
           </button>
@@ -462,7 +462,7 @@ const TrainingSessionDetailsModal = ({
                 onClick={() =>
                   onComplete?.(session)
                 }
-                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition"
+                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-semibold transition"
               >
                 Complete Session
               </button>
@@ -476,7 +476,7 @@ const TrainingSessionDetailsModal = ({
                 onClick={() =>
                   onEdit?.(session)
                 }
-                className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition"
+                className="px-5 py-2.5 rounded-xl bg-[#ff6500] hover:bg-[#ff8133] text-white font-semibold transition"
               >
                 Edit Session
               </button>

@@ -886,10 +886,6 @@ const Register = () => {
                               value: "female",
                               label: "Female",
                             },
-                            {
-                              value: "other",
-                              label: "Other",
-                            },
                           ]}
                         />
 
